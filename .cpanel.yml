@@ -4,15 +4,15 @@
 # "Update from Remote" lalu "Deploy HEAD Commit" (atau otomatis via push
 # bila memakai deployment berbasis push).
 #
-# SESUAIKAN DEPLOYPATH di bawah dengan document root subdomain
-# silsp.jurnalsinta.id di server (lihat cPanel >> Domains).
+# DEPLOYPATH = document root subdomain silsp.jurnalsinta.id
+# (cek di cPanel >> Domains bila berubah).
 #
 # rsync sengaja TANPA --delete supaya file yang hidup di server tapi tidak
 # ada di repo TIDAK terhapus: config/koneksi.php, isi folder unggahan
 # (file_*, foto_*), dan logolsp.png/favicon kustom.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/jurz2196/silsp.jurnalsinta.id
+    - export DEPLOYPATH=$HOME/public_html/silsp.jurnalsinta.id
     - /usr/bin/rsync -rltD --exclude=.git --exclude=.cpanel.yml --exclude=.gitignore --exclude=CLAUDE.md --exclude=CATATAN-DEPLOY.md --exclude=README.md --exclude=migrasi-db.sql --exclude=config/koneksi.php ./ $DEPLOYPATH/
     # Deploy pertama: buat koneksi.php dari templat bila belum ada (cp -n =
     # no-clobber, tidak akan menimpa koneksi.php yang sudah diisi kredensial).

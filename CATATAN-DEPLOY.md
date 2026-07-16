@@ -89,11 +89,11 @@ error `could not read Username for 'https://github.com'`. cPanel hosting ini
 
 Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` —
 **bukan** langsung ke document root.
-2. **Sesuaikan `DEPLOYPATH`** di `.cpanel.yml` dengan document root
-   `silsp.jurnalsinta.id` (cek di cPanel >> Domains). Sekarang terisi
-   `/home/jurz2196/silsp.jurnalsinta.id` — ubah bila beda.
+2. `DEPLOYPATH` di `.cpanel.yml` = `$HOME/public_html/silsp.jurnalsinta.id`.
+   Ubah bila document root berbeda (cek cPanel >> Domains).
 3. Cara narik update: buka repo di Git Version Control >> **Manage** >>
-   **Pull or Deploy** >> "Update from Remote" lalu "Deploy HEAD Commit".
+   **Pull or Deploy** >> "Update from Remote" lalu klik **"Deploy HEAD Commit"**
+   — deploy TIDAK jalan otomatis setelah clone/pull, harus diklik.
 4. rsync di `.cpanel.yml` sengaja tanpa `--delete`, jadi `config/koneksi.php`
    dan isi folder unggahan di server tidak akan tersentuh. Deploy pertama
    otomatis membuat `koneksi.php` dari templat — langsung isi kredensial DB server.
