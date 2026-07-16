@@ -1,0 +1,79 @@
+Panduan Instalasi :
+1. Copy semua file ke direktori utama web server (misal : /public_html)
+2. Import database silsp_init.sql melalui phpMyAdmin atau HeidiSQL
+3. Ubah pengaturan konfigurasi basis data di direktori /config/koneksi.php
+4. Pastikan file permission direktori berikut writeable (0777 atau 0775):
+    - file_AK01
+    - file_AK02
+    - file_AK03
+    - file_AK04
+    - file_AK05
+    - file_AK06
+    - file_AK07
+    - file_apl01
+    - file_apl02
+    - file_IA01
+    - file_IA02
+    - file_IA03
+    - file_IA04
+    - file_IA04A
+    - file_IA04B
+    - file_IA05
+    - file_IA06
+    - file_IA07
+    - file_IA08
+    - file_IA09
+    - file_IA10
+    - file_MAPA01
+    - file_MAPA02
+    - file_presensi
+    - file_presensikomtek
+    - file_presensipra
+    - file_ujipraktek
+    - file_ujitulis
+    - file_vertuk
+    - foto_apl02
+    - foto_asesi
+    - foto_asesibayar
+    - foto_asesicert
+    - foto_asesor
+    - foto_buktiasesmen
+    - foto_dokskkni
+    - foto_komite
+    - foto_konten
+    - foto_lapkeuangan
+    - foto_mutudoc
+    - foto_pengguna
+    - foto_portfolio
+    - foto_skema
+    - foto_skkni
+    - foto_soal
+    - foto_surat
+    - foto_surattugas
+    - foto_tandatangan
+    - images
+5. Setelah proses instalasi sukses, silahkan lakukan pengaturan identitas pertama kali dengan membuka laman dashboard administrator https://[domain]/admin
+    Username (default) : adminlsp
+    Password (default) : adminlsp
+6. Isikan data identitas
+7. Aplikasi siap digunakan. Untuk selanjutnya silahkan membaca buku panduan yang tersedia (PDF)
+
+Catatan : 
+Silahkan lakukan pengaturan SMTP di menu Manajemen >> Pengaturan SMTP, agar notifikasi aktif. Disarankan tidak menggunakan Gmail untuk SMTPnya, karena GMAIL memberlakukan verifikasi 2 langkah. Dibutuhkan pengaturan khusus. Info lihat di sini https://www.youtube.com/watch?v=dA4sfQKB5Cs&t=81s
+pengaturan PHP pastikan max_input_vars nilainya di atas 7000 (di source code sudah diberikan konfigurasinya di .htaccess, bila error silahkan comment di .htaccess dan ubah di php.ini di servernya)
+Untuk mengubah icon aplikasi, replace file favicon.ico dengan icon LSP Anda (nama file harus favicon.ico)
+Untuk logo di header frontpage, unggah file logolsp.png dengan ukuran height 60px atau 65px sesuaikan dengan rasio logo
+Untuk Logo di Kop Surat dapat diunggah di menu LSP, logo LSP rasio 1:1 format jpg
+
+Video lainnya silahkan kunjungi channel Youtube kami :
+https://www.youtube.com/@aplikasilsp367
+
+Aplikasi Sistem Informasi LSP ini dilindungi dengan Hak Cipta, pendistribusian tanpa ijin tidak diperkenankan.
+
+Informasi menjadi reseller silahkan hubungi kami : WhatsApp 08999408999
+Terimakasih
+
+Regards,
+Pengembang Aplikasi
+
+Dhega Febiharsa

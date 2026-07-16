@@ -1,0 +1,42 @@
+# Kredensial database — beda antara lokal dan hosting, jangan commit
+/config/koneksi.php
+
+# Log error PHP
+error_log
+
+# File OS
+.DS_Store
+Thumbs.db
+
+# Berkas unggahan berisi data pribadi asesi/pengguna — jangan masuk repo.
+# index.php pelindung tetap di-track agar struktur folder ikut.
+/file_*/*
+!/file_*/index.php
+/foto_apl02/*
+!/foto_apl02/index.php
+/foto_asesi/*
+!/foto_asesi/index.php
+/foto_asesibayar/*
+!/foto_asesibayar/index.php
+/foto_asesicert/*
+!/foto_asesicert/index.php
+/foto_buktiasesmen/*
+!/foto_buktiasesmen/index.php
+/foto_lapkeuangan/*
+!/foto_lapkeuangan/index.php
+/foto_mutudoc/*
+!/foto_mutudoc/index.php
+/foto_pengguna/*
+!/foto_pengguna/index.php
+/foto_pernyataancert/*
+!/foto_pernyataancert/index.php
+/foto_portfolio/*
+!/foto_portfolio/index.php
+/foto_soal/*
+!/foto_soal/index.php
+/foto_surat/*
+!/foto_surat/index.php
+/foto_surattugas/*
+!/foto_surattugas/index.php
+/foto_tandatangan/*
+!/foto_tandatangan/index.php

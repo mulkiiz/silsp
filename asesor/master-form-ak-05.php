@@ -1,0 +1,167 @@
+<?php
+session_start();
+if (empty($_SESSION['username']) AND empty($_SESSION['passuser'])){
+	echo "<link href='../css/screen.css' rel='stylesheet' type='text/css'><link href='../css/reset.css' rel='stylesheet' type='text/css'>
+	<center><br><br><br><br><br><br>Maaf, sesi telah habis, dilahkan <b>LOGIN</b><br>
+	<center>anda harus <b>Login</b> dahulu!<br><br>";
+	echo "<div><a href='index.php'><img src='../images/lock.png'  height=176 width=143></a></div><br/><br/>";
+	echo "<input type='button' class='btn btn-default' value='KEMBALI' onclick=location.href='../index.php'></a></center>";
+}else{
+$id_skema=addslashes($_GET['idsk']);
+
+ob_start();
+include 'fpdf-easytable-master/fpdf.php';
+include 'fpdf-easytable-master/exfpdf.php';
+include 'fpdf-easytable-master/easyTable.php';
+include "../config/koneksi.php";
+include "../config/library.php";
+include "../config/fungsi_indotgl.php";
+
+
+$sqllsp="SELECT * FROM `lsp` ORDER BY `id` ASC LIMIT 1";
+$lsp=$conn->query($sqllsp);
+$lq=$lsp->fetch_assoc();
+$id_skemakkni=addslashes($_GET['idsk']);
+$sqlskema="SELECT * FROM `skema_kkni` WHERE `id`='$id_skemakkni'";
+$skema=$conn->query($sqlskema);
+$sq=$skema->fetch_assoc();
+$skemakkni=$sq['judul'];
+$sqlwil1="SELECT * FROM `data_wilayah` WHERE `id_wil`='$lq[id_wilayah]'";
+$wilayah1=$conn->query($sqlwil1);
+$wil1=$wilayah1->fetch_assoc();
+$sqlwil2="SELECT * FROM `data_wilayah` WHERE `id_wil`='$wil1[id_induk_wilayah]'";
+$wilayah2=$conn->query($sqlwil2);
+$wil2=$wilayah2->fetch_assoc();
+$sqlwil3="SELECT * FROM `data_wilayah` WHERE `id_wil`='$wil2[id_induk_wilayah]'";
+$wilayah3=$conn->query($sqlwil3);
+$wil3=$wilayah3->fetch_assoc();
+
+$pdf=new exFPDF();
+$pdf->AddPage();
+$pdf->SetFont('Arial','',10);
+$pdf->AddFont('FontUTF8','','Arimo-Regular.php'); 
+$pdf->AddFont('FontUTF8','B','Arimo-Bold.php');
+$pdf->AddFont('FontUTF8','I','Arimo-Italic.php');
+$pdf->AddFont('FontUTF8','BI','Arimo-BoldItalic.php');
+
+// kop LSP ======================================================
+//tampilan Form
+
+$id_wilayah=trim($wil1['nm_wil']);
+$id_wilayah2=trim($wil2['nm_wil']).", ".trim($wil3['nm_wil']);
+$namalsp=strtoupper($lq['nama']);
+$alamatlsp=$lq['alamat']." ".$lq['kelurahan']." ".$id_wilayah;
+$alamatlsp2=$id_wilayah2." Kodepos : ".$lq['kodepos'];
+$telpemail="Telp./Fax.: ".$lq['telepon']." / ".$lq['fax']." Email : ".$lq['email'].", ".$lq['website'];
+$tampilperiode="Periode ".$jdq['periode']." Tahun ".$jdq['tahun']." Gelombang ".$jdq['gelombang'];
+$nomorlisensi="Nomor Lisensi : ".$lq['no_lisensi'];
+$alamatlsptampil=$alamatlsp." ".$alamatlsp2." ".$telpemail;
+$pdf->Ln();
+
+$write=new easyTable($pdf, '{30, 130, 30}', 'width:190; align:L; font-style:B; font-family:arial;');
+$write->easyCell('', 'img:../images/logolsp.jpg, w25, h25; align:C; rowspan:3');
+$write->easyCell($namalsp, 'align:C; font-size:14;');
+$write->easyCell('', 'img:../images/logo-bnsp.jpg, w25, h25;align:C; rowspan:3');
+$write->printRow();
+$write->easyCell($nomorlisensi, 'align:C; font-size:10;');
+$write->printRow();
+$write->easyCell($alamatlsptampil, 'align:C; font-size:8;');
+$write->printRow();
+$write->endTable(5);
+//===============================================================
+
+$write=new easyTable($pdf, 1, 'width:190;  font-style:B; font-size:12;font-family:arial;');
+$write->easyCell('FR.AK.05. LAPORAN ASESMEN', 'align:L;');
+$write->printRow();
+$write->endTable(5);
+
+$write=new easyTable($pdf, '{50, 20, 5, 115}', 'width:190; align:L; font-style:B; font-family:arial; font-size:12');
+$write->easyCell('Skema Sertifikasi (KKNI/Okupasi/Klaster)', 'align:L; rowspan:2; border:LTBR');
+$write->easyCell('Judul', 'align:L; font-size:10; border:LTBR');
+$write->easyCell(':', 'align:C; font-size:10; border:LTBR');
+$write->easyCell($skemakkni, 'align:L; font-size:10; border:LTBR');
+$write->printRow();
+$write->easyCell('Nomor', 'align:L; font-size:10; border:LTBR');
+$write->easyCell(':', 'align:C; font-size:10; border:LTBR');
+$write->easyCell($sq['kode_skema'], 'align:L; font-size:10; border:LTBR');
+$write->printRow();
+$write->easyCell('TUK', 'align:L; font-size:10; colspan:2; border:LTBR');
+$write->easyCell(':', 'align:C; font-size:10; border:LTBR');
+$write->easyCell('Sewaktu/ Mandiri/ Tempat Kerja', 'align:L; font-size:10; border:LTBR');
+$write->printRow();
+$write->easyCell('Nama Asesor', 'align:L; font-size:10; colspan:2; border:LTBR');
+$write->easyCell(':', 'align:C; font-size:10; border:LTBR');
+$write->easyCell('', 'align:L; font-size:10; border:LTBR');
+$write->printRow();
+$write->easyCell('Tanggal', 'align:L; font-size:10; colspan:2; border:LTBR');
+$write->easyCell(':', 'align:C; font-size:10; border:LTBR');
+$write->easyCell('', 'align:L; font-size:10; border:LTBR');
+$write->printRow();
+$write->endTable(5);
+
+$write=new easyTable($pdf, '{10,75,15,15,75}', 'width:190; align:L; font-family:arial; font-size:12');
+$write->easyCell('No.', 'align:C; border:LT; font-style:B; rowspan:2');
+$write->easyCell('Nama Asesi', 'align:C; border:LTR; font-style:B; rowspan:2');
+$write->easyCell('Rekomendasi', 'align:C; border:TR; font-style:B; colspan:2');
+$write->easyCell('Keterangan**', 'align:C; valign:M; rowspan:2; font-style:B; border:TR;');
+$write->printRow();
+$write->easyCell('K', 'align:C; font-style:B; border:TR;');
+$write->easyCell('BK', 'align:C; font-style:B; border:TR;');
+$write->printRow();
+for ($noas=1; $noas<=10; $noas++){
+	$write->rowStyle('min-height:15');
+	$write->easyCell($noas.'.', 'align:L; border:LTB; font-style:B;');
+	$write->easyCell('', 'align:L; border:LTBR; font-style:B;');
+			$write->easyCell('', 'img:../images/unchecked.jpg, w5, h5; align:C; border:TBR;');
+			$write->easyCell('', 'img:../images/unchecked.jpg, w5, h5; align:C; border:TBR;');
+			$write->easyCell('', 'align:L; valign:T; border:TBR;');
+			$write->printRow();
+	$noas++;
+}
+$write->easyCell('** tuliskan Kode dan Judul Unit Kompetensi yang dinyatakan BK bila mengases satu skema', 'font-size:10; align:L; colspan:5');
+$write->printRow();
+$write->endTable(5);
+	$write=new easyTable($pdf, '{90,100}', 'width:190; align:L font-family:arial; font-size:12');
+	$write->rowStyle('min-height:15');
+	$write->easyCell('Aspek Negatif dan Positif dalam Asesemen', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->easyCell('', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->printRow();
+	$write->rowStyle('min-height:15');
+	$write->easyCell('Pencatatan Penolakan Hasil Asesmen', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->easyCell('', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->printRow();
+	$write->rowStyle('min-height:15');
+	$write->easyCell('Saran Perbaikan :
+	(Asesor/Personil Terkait)', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->easyCell('', 'align:L; valign:M; font-size:12; border:LTBR;');
+	$write->printRow();
+	$write->endTable(5);
+$write=new easyTable($pdf, '{100,30,60}', 'width:190; align:L font-family:arial; font-size:12');
+	$write->easyCell('Catatan:
+	', 'align:L; valign:T; border:LTR; font-size:12; font-style:B; rowspan:4');
+	$write->easyCell('Asesor:', 'align:L; font-size:12; font-style:B; border:LTBR; colspan:2');
+	$write->printRow();
+	$write->easyCell('Nama', 'align:L; font-size:12; border:LTBR;');
+	$write->easyCell('', 'align:L; font-size:12; border:LTBR;');
+	$write->printRow();
+	$write->easyCell('No. Reg', 'align:L; font-size:12; border:LTBR;');
+	$write->easyCell('', 'align:L; font-size:12; border:LTBR;');
+	$write->printRow();
+	$write->easyCell('Tanda Tangan/
+	Tanggal', 'align:L; font-size:12; border:LTR;');
+	// tandatangan asesor
+		$write->easyCell('', 'align:L; valign:T; font-size:10; font-style:B; border:R;');
+	$write->printRow();
+	$write->easyCell('', 'align:L; font-size:12; border:LBR;');
+	$write->easyCell('', 'align:L; font-size:12; border:LBR;');
+	$write->easyCell('', 'align:C; font-size:12; border:LBR;');
+	$write->printRow();
+$write->endTable(5);
+$pdf->AliasNbPages();
+//output file pdf
+$fileoutputnya="Master-FR-AK-05-".$skemakkni.".pdf";
+$pdf->Output($fileoutputnya,'D');
+
+ob_end_flush();
+}
+?>
