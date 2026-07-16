@@ -43,30 +43,50 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
 
 File `.cpanel.yml` di root repo mengatur deployment otomatis:
 
-Repo GitHub ini **private**, jadi clone HTTPS dari cPanel gagal dengan error
-`could not read Username for 'https://github.com'`. Wajib pakai **SSH + deploy key**:
+Repo GitHub ini **private**, jadi clone HTTPS biasa dari cPanel gagal dengan
+error `could not read Username for 'https://github.com'`. cPanel hosting ini
+**tidak punya Terminal**, jadi semua langkah di bawah murni lewat UI.
 
-1. **Buat SSH key di cPanel** (menu Terminal, atau SSH):
-   ```bash
-   ssh-keygen -t ed25519 -f ~/.ssh/silsp_deploy -N ""
-   printf 'Host github.com\n  IdentityFile ~/.ssh/silsp_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config
-   ssh-keyscan github.com >> ~/.ssh/known_hosts
-   chmod 600 ~/.ssh/config ~/.ssh/silsp_deploy
-   cat ~/.ssh/silsp_deploy.pub
+### Opsi A — Personal Access Token (paling mudah, disarankan)
+
+1. Di GitHub (akun mulkiiz): foto profil >> **Settings** >> **Developer
+   settings** >> **Personal access tokens** >> **Fine-grained tokens** >>
+   Generate new token.
+   - Repository access: **Only select repositories** → pilih `mulkiiz/silsp`
+   - Permissions >> Repository permissions >> **Contents: Read-only**
+   - Expiration: pilih yang panjang (mis. 1 tahun) — catat tanggalnya
+2. Salin token (`github_pat_...`), lalu di cPanel >> **Git™ Version Control**
+   >> Create, isi Clone URL:
    ```
-2. **Daftarkan public key** (output `cat` terakhir) di GitHub:
-   repo silsp >> Settings >> **Deploy keys** >> Add deploy key — centang
-   read-only saja (jangan beri write access).
-   Tes dari terminal cPanel: `ssh -T git@github.com` (harus muncul
-   "Hi mulkiiz/silsp! You've successfully authenticated").
-3. cPanel >> **Git™ Version Control** >> Create — Clone URL:
-   `ssh://git@github.com/mulkiiz/silsp.git`
-   Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` —
-   **bukan** langsung ke document root.
+   https://mulkiiz:github_pat_XXXXXXXX@github.com/mulkiiz/silsp.git
+   ```
+3. Kalau token kedaluwarsa: buat token baru, lalu perbarui URL remote dengan
+   mengedit file `<folder-repo>/.git/config` lewat **File Manager**
+   (baris `url = ...`), atau hapus repo di Git Version Control dan clone ulang.
 
-   (Alternatif tanpa SSH: pakai GitHub fine-grained personal access token
-   di URL `https://<token>@github.com/mulkiiz/silsp.git` — kurang disarankan
-   karena token tersimpan plaintext di server.)
+   Catatan risiko: token tersimpan plaintext di `.git/config` server — karena
+   scope-nya read-only dan hanya repo silsp, dampaknya terbatas.
+
+### Opsi B — Deploy key SSH (tanpa token, bila menu SSH Access tersedia)
+
+1. cPanel >> **SSH Access** >> **Manage SSH Keys** >> Generate a New Key —
+   biarkan nama default `id_rsa` (git otomatis memakainya), password kosong.
+2. Masih di Manage SSH Keys: **View/Download** public key (`id_rsa.pub`),
+   salin isinya → GitHub repo silsp >> Settings >> **Deploy keys** >>
+   Add deploy key (read-only, tanpa write access).
+3. Buat file `known_hosts` lewat **File Manager** (aktifkan "Show Hidden
+   Files") di folder `.ssh` — isi dengan host key resmi GitHub
+   (dari https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints):
+   ```
+   github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+   ```
+4. cPanel >> Git™ Version Control >> Create — Clone URL:
+   `ssh://git@github.com/mulkiiz/silsp.git`
+
+### Setelah ter-clone (kedua opsi sama)
+
+Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` —
+**bukan** langsung ke document root.
 2. **Sesuaikan `DEPLOYPATH`** di `.cpanel.yml` dengan document root
    `silsp.jurnalsinta.id` (cek di cPanel >> Domains). Sekarang terisi
    `/home/jurz2196/silsp.jurnalsinta.id` — ubah bila beda.
