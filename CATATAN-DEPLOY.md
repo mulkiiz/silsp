@@ -56,9 +56,11 @@ error `could not read Username for 'https://github.com'`. cPanel hosting ini
    - Permissions >> Repository permissions >> **Contents: Read-only**
    - Expiration: pilih yang panjang (mis. 1 tahun) — catat tanggalnya
 2. Salin token (`github_pat_...`), lalu di cPanel >> **Git™ Version Control**
-   >> Create, isi Clone URL:
+   >> Create, isi Clone URL — token langsung di posisi username, **tanpa**
+   `mulkiiz:` di depannya (cPanel menolak URL berformat `user:password@`
+   dengan error "The clone URL cannot include a password"):
    ```
-   https://mulkiiz:github_pat_XXXXXXXX@github.com/mulkiiz/silsp.git
+   https://github_pat_XXXXXXXX@github.com/mulkiiz/silsp.git
    ```
 3. Kalau token kedaluwarsa: buat token baru, lalu perbarui URL remote dengan
    mengedit file `<folder-repo>/.git/config` lewat **File Manager**
