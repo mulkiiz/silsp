@@ -75,9 +75,10 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .nav ul li{position:relative}
 .nav ul a{display:block;padding:8px 12px;font-size:14.5px;color:var(--ink-soft);border-radius:8px}
 .nav ul a:hover{color:var(--ink);background:var(--paper)}
-.nav li ul{display:none;position:absolute;top:100%;left:0;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,28,46,.12);padding:6px;margin:0;flex-direction:column;align-items:stretch}
+.nav li ul{display:none;position:absolute;top:calc(100% + 4px);right:0;left:auto;min-width:210px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(15,28,46,.14);padding:8px;margin:0;flex-direction:column;align-items:stretch}
 .nav li:hover > ul{display:flex}
-.nav li ul a{padding:8px 12px;font-size:14px;white-space:nowrap}
+.nav li ul::before{content:"Masuk sebagai";display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);padding:6px 12px 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.nav li ul a{padding:9px 12px;font-size:14px;white-space:nowrap;border-radius:8px}
 .btn{display:inline-block;padding:10px 20px;border-radius:10px;font-size:14.5px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
 .btn:hover{transform:translateY(-1px)}
 .btn-gold{background:var(--gold);color:#fff}

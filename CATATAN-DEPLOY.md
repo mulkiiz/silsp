@@ -29,6 +29,16 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
      UPDATE menu SET link = SUBSTRING(link, 2) WHERE link LIKE '/%';
      ```
 
+1b. **Tabel `menu` — perampingan menu atas (Juli 2026).** Menu atas disisakan
+   Home, Login, Profil, Jadwal; FAQ/Pendaftaran/TUK disembunyikan dengan
+   `menu_induk='0'` (tidak dihapus, bisa dikembalikan ke `'NULL'`).
+   Jalankan juga di DB production:
+   ```sql
+   UPDATE menu SET nama_menu='Home' WHERE id=1;
+   UPDATE menu SET nama_menu='Profil' WHERE id=12;
+   UPDATE menu SET menu_induk='0' WHERE id IN (9,10,15);
+   ```
+
 2. **Tabel `identitas`, kolom `url_domain`** — masih `lspunsoed.id` (belum diubah).
    Dipakai untuk membangun URL absolut di: link tanda tangan QR form IA (asesi),
    notifikasi email, dan callback BRIVA. Saat deploy ke domain baru **wajib** diubah:
