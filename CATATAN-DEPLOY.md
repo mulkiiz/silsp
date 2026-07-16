@@ -39,6 +39,28 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
    di lokal, sementara isi `localhost/silsp` — kode mem-prefix `https://`, jadi
    fitur ini tetap tidak bisa diuji penuh di lokal tanpa HTTPS.
 
+## Deploy via cPanel Git Version Control
+
+File `.cpanel.yml` di root repo mengatur deployment otomatis:
+
+1. cPanel >> **Git™ Version Control** >> Create — clone `https://github.com/mulkiiz/silsp.git`
+   (repo private: pakai clone URL SSH dan daftarkan deploy key dari cPanel ke GitHub).
+   Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` — **bukan**
+   langsung ke document root.
+2. **Sesuaikan `DEPLOYPATH`** di `.cpanel.yml` dengan document root
+   `silsp.jurnalsinta.id` (cek di cPanel >> Domains). Sekarang terisi
+   `/home/jurz2196/silsp.jurnalsinta.id` — ubah bila beda.
+3. Cara narik update: buka repo di Git Version Control >> **Manage** >>
+   **Pull or Deploy** >> "Update from Remote" lalu "Deploy HEAD Commit".
+4. rsync di `.cpanel.yml` sengaja tanpa `--delete`, jadi `config/koneksi.php`
+   dan isi folder unggahan di server tidak akan tersentuh. Deploy pertama
+   otomatis membuat `koneksi.php` dari templat — langsung isi kredensial DB server.
+
+Catatan `.htaccess`: file ini sempat hilang saat copy dari hosting lama (file
+tersembunyi). Sudah dibuat ulang berisi `max_input_vars 10000` (dibungkus
+`<IfModule>` untuk mod_php/lsapi). Bila server memakai PHP-FPM, direktif itu
+diabaikan — set lewat MultiPHP INI Editor: `max_input_vars = 10000`.
+
 ## Checklist deploy ke silsp.jurnalsinta.id
 
 - [ ] Export DB lokal, import ke server baru
