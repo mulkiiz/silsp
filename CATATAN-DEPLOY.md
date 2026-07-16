@@ -103,6 +103,36 @@ tersembunyi). Sudah dibuat ulang berisi `max_input_vars 10000` (dibungkus
 `<IfModule>` untuk mod_php/lsapi). Bila server memakai PHP-FPM, direktif itu
 diabaikan — set lewat MultiPHP INI Editor: `max_input_vars = 10000`.
 
+## Deploy alternatif: deploy.php (dipakai karena tombol Deploy cPanel macet)
+
+Tombol "Deploy HEAD Commit" di hosting ini tidak pernah mengeksekusi task
+(tidak pernah muncul `.cpanel/logs`, tombol sering terkunci "in progress").
+Sebagai gantinya ada `deploy.php` di root repo — menyalin `repo/silsp` ke
+docroot, sama seperti pola `webhook_deploy.php` di project simonju.
+
+Alur update production:
+1. Push dari laptop ke GitHub.
+2. cPanel >> Git Version Control >> Manage >> **Update from Remote**.
+3. Buka `https://silsp.jurnalsinta.id/deploy.php?key=<TOKEN>` di browser.
+   Token dibaca dari `config/deploy_token.php` (TIDAK ada di repo — dibuat
+   manual, lihat bootstrap di bawah). Bila output "TIMEOUT AMAN",
+   buka ulang URL sampai "SELESAI" (melanjutkan, tidak mengulang).
+
+Sifat: hanya menyalin file baru/berubah; tidak pernah menghapus;
+`config/koneksi.php` dan isi folder unggahan tidak tersentuh; deploy
+pertama membuat `koneksi.php` dari templat.
+
+Bootstrap sekali di awal (karena docroot masih kosong), semua via File Manager:
+1. Salin `repo/silsp/deploy.php` ke `public_html/silsp.jurnalsinta.id/`
+   (klik kanan >> Copy).
+2. Di `public_html/silsp.jurnalsinta.id/` buat folder `config`, lalu di
+   dalamnya buat file `deploy_token.php` (+ File >> beri nama) berisi:
+   ```php
+   <?php return 'token-acak-panjang-anda';
+   ```
+   Pakai token acak yang panjang (bukan kata biasa).
+3. Buka `https://silsp.jurnalsinta.id/deploy.php?key=<token yang sama>`.
+
 ## Checklist deploy ke silsp.jurnalsinta.id
 
 - [ ] Export DB lokal, import ke server baru

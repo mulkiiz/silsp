@@ -1,6 +1,9 @@
 # Kredensial database — beda antara lokal dan hosting, jangan commit
 /config/koneksi.php
 
+# Token webhook deploy.php — buat manual di server, jangan commit
+/config/deploy_token.php
+
 # Log error PHP
 error_log
 
