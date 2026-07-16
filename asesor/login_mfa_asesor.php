@@ -188,7 +188,7 @@ if ($action === 'protected') {
         $tgljam=date("Y-m-d h:i:s");
         $ip = $_SERVER['REMOTE_ADDR']?:($_SERVER['HTTP_X_FORWARDED_FOR']?:$_SERVER['HTTP_CLIENT_IP']);
         //mysql_query("INSERT INTO `loguser`(`username`, `waktu`, `IP`, `from`,`inorout`) VALUES ('$r[username]','$tgljam','$ip','http://admin.ivet.ac.id','1')");
-        header('location:https://'.$urldomain.'/asesor/media.php?module=home');
+        header('location:media.php?module=home');
 }
 ?>
 <!doctype html>

@@ -86,7 +86,7 @@ if ($kodeaman<>$kodeaman2){
 
 
 
-    header('location:https://'.$urldomain.'/admin/media.php?module=home');
+    header('location:media.php?module=home');
   }
   else{
     $usernamenya=addslashes($_POST['username']);

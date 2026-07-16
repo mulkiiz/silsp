@@ -39,7 +39,7 @@ if (isset($_POST['g-recaptcha-response']) && !empty($_POST['g-recaptcha-response
           // Simpan log login mahasiswa
           $tgljam=date("Y-m-d h:i:s");
           $ip = $_SERVER['REMOTE_ADDR']?:($_SERVER['HTTP_X_FORWARDED_FOR']?:$_SERVER['HTTP_CLIENT_IP']);
-          header('location:https://'.$urldomain.'/tuk/media.php?module=home');
+          header('location:media.php?module=home');
         }else{
           $usernamenya=addslashes($_POST['username']);
           $sqllogin2="SELECT * FROM `users` WHERE `username`='$usernamenya'";

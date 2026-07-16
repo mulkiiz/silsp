@@ -89,7 +89,7 @@ if ($kodeaman<>$kodeaman2){
       // Simpan log login asesor
       $tgljam=date("Y-m-d h:i:s");
       $ip = $_SERVER['REMOTE_ADDR']?:($_SERVER['HTTP_X_FORWARDED_FOR']?:$_SERVER['HTTP_CLIENT_IP']);
-      header('location:https://'.$urldomain.'/asesor/media.php?module=home');
+      header('location:media.php?module=home');
     }else{
       $usernamenya=addslashes($_POST['username']);
       $sqllogin2="SELECT * FROM `asesor` WHERE `no_ktp`='$usernamenya' OR `no_hp`='$usernamenya'";

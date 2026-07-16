@@ -58,7 +58,7 @@ if (isset($_POST['g-recaptcha-response']) && !empty($_POST['g-recaptcha-response
 
 
 
-          header('location:https://'.$urldomain.'/admin/media.php?module=home');
+          header('location:media.php?module=home');
         }
         else{
           $usernamenya=addslashes($_POST['username']);

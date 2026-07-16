@@ -62,9 +62,9 @@ if (isset($_POST['g-recaptcha-response']) && !empty($_POST['g-recaptcha-response
           $tgljam=date("Y-m-d h:i:s");
           $ip = $_SERVER['REMOTE_ADDR']?:($_SERVER['HTTP_X_FORWARDED_FOR']?:$_SERVER['HTTP_CLIENT_IP']);
             if ($r['tgl_lahir']=='NULL' || $r['pendidikan_terakhir']=='NULL'){
-              header('location:https://'.$urldomain.'/asesi/media.php?module=editprofil');
+              header('location:media.php?module=editprofil');
             }else{
-              header('location:https://'.$urldomain.'/asesi/media.php?module=home');
+              header('location:media.php?module=home');
             }
           }else{
             $usernamenya=addslashes($_POST['username']);
