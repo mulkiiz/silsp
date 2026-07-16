@@ -1,2098 +1,415 @@
-﻿<?php
-// =============================================
-// HTTP Security Headers
-// =============================================
+<?php
+require_once "config/koneksi.php";
+include "config/fungsi_indotgl.php";
 
-// Content Security Policy (CSP)
-//header("Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
+// Escaping output — data DB bisa mengandung karakter HTML.
+function e($str){
+	return htmlspecialchars((string)$str, ENT_QUOTES, 'UTF-8');
+}
 
-// Mencegah MIME sniffing
-//header("X-Content-Type-Options: nosniff");
+// Identitas LSP.
+$getlsp = $conn->query("SELECT * FROM `lsp` ORDER BY `id` DESC LIMIT 1");
+$lsp = $getlsp->fetch_assoc();
 
-// Kebijakan pengiriman referer
-//header("Referrer-Policy: no-referrer-when-downgrade");
+// Rantai wilayah: kecamatan -> kota -> provinsi.
+$wil_kec = $wil_kota = $wil_prop = '';
+if (!empty($lsp['id_wilayah'])) {
+	$idwil = $conn->real_escape_string($lsp['id_wilayah']);
+	$w1 = $conn->query("SELECT * FROM `data_wilayah` WHERE `id_wil`='$idwil'")->fetch_assoc();
+	if ($w1) {
+		$wil_kec = $w1['nm_wil'];
+		$w2 = $conn->query("SELECT * FROM `data_wilayah` WHERE `id_wil`='$w1[id_induk_wilayah]'")->fetch_assoc();
+		if ($w2) {
+			$wil_kota = $w2['nm_wil'];
+			$w3 = $conn->query("SELECT * FROM `data_wilayah` WHERE `id_wil`='$w2[id_induk_wilayah]'")->fetch_assoc();
+			if ($w3) $wil_prop = $w3['nm_wil'];
+		}
+	}
+}
 
-// Memastikan hanya akses HTTPS dan berlaku untuk subdomain
-//header("Strict-Transport-Security: max-age=63072000; includeSubDomains; preload");
+// Statistik ringkas.
+$jum_skema  = $conn->query("SELECT COUNT(*) AS n FROM `skema_kkni` WHERE `aktif`='Y'")->fetch_assoc();
+$jum_asesor = $conn->query("SELECT COUNT(*) AS n FROM `asesor`")->fetch_assoc();
+$jum_asesi  = $conn->query("SELECT COUNT(*) AS n FROM `asesi`")->fetch_assoc();
+$jum_tuk    = $conn->query("SELECT COUNT(*) AS n FROM `tuk` WHERE `aktif`='Y'")->fetch_assoc();
+
+$logo_ada = file_exists(__DIR__ . '/images/logolsp.png');
 ?>
 <!DOCTYPE html>
-
-<html>
-
-	<?php
-
-		require_once "config/koneksi.php";
-
-		include "config/fungsi_indotgl.php";
-
-	?>
-
-	<head>
-
-		<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-
-		<title>
-
-		<?php 
-
-			$sqlgetidentitas="SELECT * FROM `lsp` ORDER BY `id` DESC LIMIT 1";
-
-			$getidentitas=$conn->query($sqlgetidentitas);
-
-			$lsp=$getidentitas->fetch_assoc();
-
-			$sqlgetindentitasnya="SELECT * FROM `identitas` ORDER BY `id` ASC LIMIT 1";
-			$getidentitasx=$conn->query($sqlgetindentitasnya);
-			$iden=$getidentitasx->fetch_assoc();
-
-			echo"$lsp[nama]";
-
-		?>
-
-		</title>
-
-		<meta name="description" content="<?php echo "$lsp[nama]"; ?>">
-
-		<meta name="author" content="IT-RAYS">
-
-		
-
-		<!-- Mobile Meta -->
-
-		<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-
-		
-
-		<!-- Put favicon.ico and apple-touch-icon(s).png in the images folder -->
-
-	    <link rel="shortcut icon" href="favicon.ico">
-
-		    	
-
-		<!-- CSS StyleSheets -->
-
-		<link href='https://fonts.googleapis.com/css?family=Raleway:400,100,200,300,500,600,700,800,900' rel='stylesheet' type='text/css'>
-
-		<link rel="stylesheet" href="assets/css/assets.css">
-
-		
-
-		<link rel="stylesheet" href="assets/css/style.css">
-
-		<link id="theme_css" rel="stylesheet" href="assets/css/light.css">
-
-		
-
-		<!-- REVOLUTION SLIDER STYLES -->
-
-		<link rel="stylesheet" href="assets/revolution/fonts/pe-icon-7-stroke/css/pe-icon-7-stroke.css" type="text/css">
-
-		<link rel="stylesheet" href="assets/revolution/css/settings.css" type="text/css">
-
-		<link rel="stylesheet" href="assets/revolution/css/layers.css" type="text/css">
-
-		<link rel="stylesheet" href="assets/revolution/css/navigation.css" type="text/css">
-
-		<!--[if lt IE 9]>
-
-	    	<script type="text/javascript" src="assets/js/html5.js"></script>
-
-	    <![endif]-->
-
-		
-
-		<!-- Skin CSS file -->
-
-		<link id="skin_css" rel="stylesheet" href="assets/css/skins/<?php echo $iden['skin_template']; ?>.css">
-
-		
-
-
-
-	</head>
-
-	<body>
-
-
-
-
-
-		<div class="pageWrapper animsition">
-
-			
-
-			<header class="top-head transparent transparent-3" data-sticky="true">
-
-		    	<div class="container fluid-header">
-
-			    	<!-- Logo start -->
-
-			    	<div class="logo">
-
-				    	<a href="index.php"><img alt="" src="images/logolsp.png" /></a>
-
-				    </div>
-
-				    <!-- Logo end -->
-
-				    
-
-					<div class="f-right responsive-nav">
-
-						<!-- top navigation menu start -->
-
-						<nav class="top-nav nav-animate to-bottom">
-
-							<ul>
-
-							<?php
-							$sqlgetmenu="SELECT * FROM `menu` WHERE `menu_induk`='NULL'";
-							$getmenu=$conn->query($sqlgetmenu);
-							$nomu=1;
-							while ($mu=$getmenu->fetch_assoc()){
-								$sqlsubmenu0="SELECT * FROM `menu` WHERE `menu_induk`='$mu[id]'";
-								$submenu0=$conn->query($sqlsubmenu0);
-								$jumsub=$submenu0->num_rows;
-								// tampil menu level 1
-								if ($jumsub > 0){
-									echo "<li><a href='#'>$mu[nama_menu]</a><ul>";
-									while($smu=$submenu0->fetch_assoc()){
-										$sqlsubmenu="SELECT * FROM `menu` WHERE `menu_induk`='$smu[id]'";
-										$submenu=$conn->query($sqlsubmenu);
-										$jumsubmenu=$submenu->num_rows;
-										// tampil menu level 2
-										if($jumsubmenu > 0){
-											echo "<li><a href='#'>$smu[nama_menu]</a><ul>";
-											while($smu2=$submenu->fetch_assoc()){
-												$sqlsubmenu2="SELECT * FROM `menu` WHERE `menu_induk`='$smu2[id]'";
-												$submenu2=$conn->query($sqlsubmenu2);
-												$jumsubmenu2=$submenu2->num_rows;	
-												// tampil menu level 3
-												echo "<li><a href='$smu2[link]'>$smu2[nama_menu]</a></li>";
-											}
-											echo "</ul></li>";
-										}else{
-											echo "<li><a href='$smu[link]'>$smu[nama_menu]</a></li>";
-										}
-									}
-									echo "</ul></li>";
-								}else{
-									echo "<li><a href='$mu[link]'>$mu[nama_menu]</a></li>";
-								}
-								$nomu++;
-							}
-							?>
-							
-							</ul>
-
-						</nav>
-
-						<!-- top navigation menu end -->
-
-						    
-
-					    <div class="f-right">
-
-					    	<!-- top search start -->
-
-						    <div class="top-search">
-
-					    		<a href="#" class="main-color"><span class="fa fa-search"></span></a>
-
-						    	<div class="search-box">
-
-					    			<input type="text" name="t" placeHolder="Ketik dan tekan Enter..." />
-
-						    	</div>
-
-						    </div>
-
-						    <!-- top search end -->
-
-						    
-
-						    <!-- cart start -->
-
-						    <!--<div class="top-cart">
-
-					    		<a href="#" class="white"><span class="fa fa-shopping-cart"></span><i class="cart-num main-bg white">3</i></a>
-
-						    	<div class="cart-box">
-
-						    		<div class="empty hidden">Your shopping cart is empty!</div>
-
-										<div class="mini-cart">
-
-											<ul class="mini-cart-list">
-
-												<li>
-
-													<a class="cart-mini-lft" href="product-left-bar.html"><img src="assets/images/shop/pro-1.jpg" alt=""></a>
-
-													<div class="cart-body">
-
-														<a href="product-left-bar.html">Ultimate Fashion Wear White</a>
-
-														<div class="price">$150</div>
-
-													</div>
-
-													<a class="remove" href="#"><i class="fa fa-times" title="Remove"></i></a>
-
-												</li>
-
-												<li>
-
-													<a class="cart-mini-lft" href="product-left-bar.html"><img src="assets/images/shop/pro-2.jpg" alt=""></a>
-
-													<div class="cart-body">
-
-														<a href="product-left-bar.html">Fashion Wear White</a>
-
-														<div class="price">$50</div>
-
-													</div>
-
-													<a class="remove" href="#"><i class="fa fa-times" title="Remove"></i></a>
-
-												</li>
-
-												<li>
-
-													<a class="cart-mini-lft" href="product-left-bar.html"><img src="assets/images/shop/pro-3.jpg" alt=""></a>
-
-													<div class="cart-body">
-
-														<a href="product-left-bar.html">Ultimate Fashion</a>
-
-														<div class="price">$220</div>
-
-													</div>
-
-													<a class="remove" href="#"><i class="fa fa-times" title="Remove"></i></a>
-
-												</li>
-
-											</ul>
-
-											<div class="mini-cart-total">
-
-												<div class="clearfix">
-
-													<div class="f-left">Sub-Total:</div>
-
-													<div class="f-right">$230.00</div>
-
-												</div>
-
-												<div class="clearfix">
-
-													<div class="f-left">Tax (-10.00):</div>
-
-													<div class="f-right">$12.05</div>
-
-												</div>
-
-												<div class="clearfix total">
-
-													<div class="f-left"><strong>Total:</strong></div>
-
-													<div class="f-right">$200.20</div>
-
-												</div>
-
-											</div>
-
-											<div class="checkout">
-
-												<a class="btn main-bg" href="cart.html">View Cart</a><a class="btn btn-default" href="checkout.html">Checkout</a>
-
-											</div>
-
-										</div>
-
-						    	</div>
-
-						    </div>-->
-
-						    <!-- cart end -->
-
-					    </div>
-
-					    
-
-					</div>
-
-		    	</div>
-
-		    </header>
-
-					    
-
-		    <div id="contentWrapper">
-
-		    
-
-			    <div id="slider_wrapper" class="rev_slider_wrapper fullscreen-container" data-alias="photography1" style="background-color:transparent;padding:0px;">
-
-				<!-- START REVOLUTION SLIDER 5.0.7 fullscreen mode -->
-
-					<div id="slider" class="rev_slider fullscreenbanner" style="display:none;" data-version="5.0.7">
-
-						<ul>	<!-- SLIDE  -->
-
-
-
-
-
-								<?php
-
-								$sqlgetkategoriid0s="SELECT * FROM `frontpage_kategori` WHERE `kategori`='slidebanner'";
-
-								$getkategoriid0s=$conn->query($sqlgetkategoriid0s);
-
-								$katid0s=$getkategoriid0s->fetch_assoc();
-
-								$sqlgetkontenberita0s="SELECT * FROM `frontpage` WHERE `kategori`='$katid0s[id]' ORDER BY `tanggal_terbit` ASC LIMIT 3";
-
-								$getkontenberita0s=$conn->query($sqlgetkontenberita0s);
-
-								while ($bt0s=$getkontenberita0s->fetch_assoc()){
-
-									echo "<li data-index='rs-214' class='dark' data-transition='fade' data-slotamount='7'  data-easein='default' data-easeout='default' data-masterspeed='300'  data-rotate='0'  data-saveperformance='off'  data-title='Slide' data-description=''>
-
-									<!-- MAIN IMAGE -->
-
-									<img src='foto_konten/$bt0s[konten_foto]'  alt=''  data-bgposition='center center' data-bgfit='cover' data-bgrepeat='no-repeat' data-bgparallax='10' class='rev-slidebg' data-no-retina>
-
-									<!-- LAYERS -->
-
-
-
-									<!-- LAYER NR. 1 -->
-
-									<div class='tp-caption Sports-Display uppercase tp-resizeme rs-parallaxlevel-0' 
-
-										id='slide-214-layer-1' 
-
-										data-x='['left','left','left','left']' data-hoffset='['30','30','30','30']' 
-
-										data-y='['top','top','top','top']' data-voffset='['40','40','40','20']' 
-
-										data-fontsize='['30','30','30','20']'
-
-										data-lineheight='['30','30','30','20']'
-
-										data-width='none'
-
-										data-height='none'
-
-										data-whitespace='nowrap'
-
-										data-transform_idle='o:1;'
-
-										data-transform_in='x:[-100%];z:0;rX:0deg;rY:0;rZ:0;sX:1;sY:1;skX:0;skY:0;s:1500;e:Power3.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power3.easeInOut;s:1000;e:Power3.easeInOut;' 
-
-										data-mask_in='x:0px;y:0px;s:inherit;e:inherit;' 
-
-										data-start='500' 
-
-										data-splitin='none' 
-
-										data-splitout='none' 
-
-										data-responsive_offset='on' 									
-
-										style='z-index: 5; white-space: nowrap;color:#fff;letter-spacing:3px'>Selamat Datang
-
-									</div>
-
-
-
-									<!-- LAYER NR. 2 -->
-
-									<div class='tp-caption main-color uppercase heavy-font tp-resizeme rs-parallaxlevel-0' 
-
-										id='slide-214-layer-2' 
-
-										data-x='['left','left','left','left']' data-hoffset='['30','30','30','30']' 
-
-										data-y='['top','top','top','top']' data-voffset='['70','70','70','40']' 
-
-										data-fontsize='['80','80','80','60']'
-
-										data-lineheight='['80','80','80','60']'
-
-										data-width='none'
-
-										data-height='none'
-
-										data-whitespace='nowrap'
-
-										data-transform_idle='o:1;'
-
-										data-transform_in='x:[-105%];z:0;rX:45deg;rY:0deg;rZ:90deg;sX:1;sY:1;skX:0;skY:0;s:2000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;' 
-
-										data-mask_in='x:0px;y:0px;s:inherit;e:inherit;' 
-
-										data-start='750' 
-
-										data-splitin='chars' 
-
-										data-splitout='none' 
-
-										data-elementdelay='0.05'
-
-										data-responsive_offset='on' 									
-
-										style='z-index: 6; font-family: Raleway;white-space: nowrap'> 
-
-									</div>
-
-									
-
-									<!-- LAYER NR. 3 -->
-
-									<div class='tp-caption sfb tp-resizeme gry-sep' data-x='20' data-y='160' data-start='1500'
-
-										data-speed='600'
-
-										data-easing='easeOutQuad'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'>
-
-									</div>
-
-
-
-									<div class='tp-caption lg-list-item tp-resizeme white' data-x='70' data-y='180' data-start='2400'
-
-										data-transform_idle='o:1;'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'><i class='fa fa-bank main-color'></i>di $lsp[nama]
-
-									</div>
-
-									
-
-									<div class='tp-caption ltl tp-resizeme gry-sep' data-x='70' data-y='250' data-start='2400'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-easing='easeOutQuad'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'>
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl lg-list-item tp-resizeme white' data-x='120' data-y='270' data-start='2700'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-easing='Back.easeOut'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'><i class='fa fa-check-square-o main-color'></i>Peserta Uji Kompetensi
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl tp-resizeme gry-sep' data-x='120' data-y='340' data-start='2700'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='easeOutQuad'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'>
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl lg-list-item tp-resizeme white' data-x='170' data-y='360' data-start='3000'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='Back.easeOut'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'><i class='fa fa-puzzle-piece main-color'></i>Asesor
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl tp-resizeme gry-sep' data-x='170' data-y='430' data-start='3000'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='easeOutQuad'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'>
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl lg-list-item tp-resizeme white' data-x='220' data-y='450' data-start='3300'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='Back.easeOut'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'><i class='fa fa-chevron-circle-right main-color'></i>Manajemen
-
-									</div>
-
-									
-
-									<div class='tp-caption customin ltl tp-resizeme gry-sep' data-x='220' data-y='520' data-start='3300'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='easeOutQuad'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'>
-
-									</div>
-
-									
-
-									<!--<div class='tp-caption customin ltl tp-resizeme uppercase' data-x='340' data-y='570' data-start='3600'
-
-										data-transform_in='x:-50px;skX:100px;opacity:0;s:1000;e:Power4.easeInOut;' 
-
-										data-transform_out='s:1000;e:Power2.easeInOut;s:1000;e:Power2.easeInOut;'
-
-										data-speed='600'
-
-										data-easing='Back.easeOut'
-
-										data-splitin='none'
-
-										data-splitout='none'
-
-										data-elementdelay='0.01'
-
-										data-endelementdelay='0.1'
-
-										data-endspeed='1000'
-
-										data-endeasing='Power4.easeIn'><a class='btn btn-xl main-bg shape' style='white-space:nowrap' href='#'>Daftar Online</a>
-
-									</div>-->
-
-
-
-									
-
-								</li>";
-
-
-
-								}
-
-
-
-								?>
-
-
-
-
-
-						</ul>
-
-						<div class="tp-bannertimer tp-bottom" style="visibility: hidden !important;"></div>	
-
-					</div>
-
-				</div>
-
-		    	
-
-		    	<div class="padding-vertical-40 main-bg">
-
-					<div class="container">
-
-						<div class="cta_btn">
-
-							
-
-							<div class="cta-icon md-icon f-left">
-
-								<i class="fa fa-check shape white-bg main-color"></i>
-
-							</div>
-
-							
-
-							<div class="f-left">
-
-								<h2 class="cta_heading uppercase bold white"><span class="black-color uppercase bolder">Sertifikasi Profesi</span> <?php echo "$lsp[nama]";?></h2>
-
-								<h4 class="cta_heading white">Hubungi Kami di <span class="black-color"><?php echo "$lsp[telepon]";?></span> dan dapatkan layanan sertifikasi dari kami.</h4>
-
-							</div>    
-
-							
-
-							<a class="btn btn-xl btn-outlined btn-white f-right shape" href="tel:<?php echo "$lsp[telepon]";?>">Hubungi Kami</a>
-
-							
-
-						</div>
-
-					</div>
-
-				</div>
-
-				
-
-				<div class="section">
-
-					<div class="container">
-
-						<div class="row">
-
-							<div class="col-md-6">
-
-								<?php
-									$sqlgetkategoriid0skm="SELECT * FROM `frontpage_kategori` WHERE `kategori`='frontpage-skema'";
-
-									$getkategoriid0skm=$conn->query($sqlgetkategoriid0skm);
-
-									$katid0skm=$getkategoriid0skm->fetch_assoc();
-									$sqlgetcontent="SELECT * FROM `frontpage` WHERE `kategori`='$katid0skm[id]' AND `konten_foto` IS NOT NULL ORDER BY RAND() LIMIT 1";
-
-									$getcontent=$conn->query($sqlgetcontent);
-
-									$cf=$getcontent->fetch_assoc();
-
-								?>
-
-								<img alt="" src="foto_konten/<?php echo $cf['konten_foto'];?>" class="fx" data-animate="fadeInLeft">
-
-							</div>
-
-							<div class="col-md-6 vertical-icons">
-
-								<div class="heading sub-head">
-
-									<h3 class="uppercase head-4"><span class="main-color">Skema </span>Sertifikasi <?php echo $lsp['nama']; ?></h3>
-									<?php
-										$sqlskkni0="SELECT `id` FROM `skema_kkni` WHERE `aktif`='Y'";
-										$skkni0=$conn->query($sqlskkni0);
-										$jumskemanya=$skkni0->num_rows;
-									?>
-									<p class="sub-heading">Kami memiliki <b><?php echo $jumskemanya; ?> Skema Kompetensi</b> yang kami sediakan pada sertifikasi profesi di <?php echo $lsp['nama'];?>.</p>
-
-								</div>
-
-								<ul class="list">
-
-									<?php
-									$sqlskkni="SELECT * FROM `skema_kkni` WHERE `aktif`='Y' ORDER BY RAND() LIMIT 10";
-									$skkni=$conn->query($sqlskkni);
-									$jumtombol=$jumskemanya-10;
-									while ($sk=$skkni->fetch_assoc()){
-
-										echo"<li><i class='fa fa-bell main-color'></i><a href='skema.php?idskx=$sk[id]'>$sk[judul]</a></li>";
-
-									}
-									if ($jumskemanya>10){
-										echo"<li><a href='skema.php' class='btn btn-md main-bg shape'>Lihat $jumtombol skema lainnya</a></li>";
-									}
-									?>
-
-								</ul>
-
-							</div>
-
-						</div>
-
-					</div>
-
-				</div>
-
-				
-
-				<div class="padding-vertical-0">
-
-					<div class="container">
-
-						<div class="divider centered"><i class="fa fa-sun-o"></i></div>
-
-					</div>
-
-				</div>
-
-				
-
-				<div class="section">
-
-					<div class="container">
-
-						
-
-							<?php
-
-								$sqlgetkategoriidl="SELECT * FROM `frontpage_kategori` WHERE `kategori`='layanan'";
-
-								$getkategoriidl=$conn->query($sqlgetkategoriidl);
-
-								$katidl=$getkategoriidl->fetch_assoc();
-
-								$sqlgetkontenberital="SELECT * FROM `frontpage` WHERE `kategori`='$katidl[id]'";
-
-								$getkontenberital=$conn->query($sqlgetkontenberital);
-
-								$nolay=1;
-
-								while ($btl=$getkontenberital->fetch_assoc()){
-
-									$kontentampill=substr($btl['sub_judul'],0,150);
-
-									$tanggalberital=tgl_indo($btl['tanggal_terbit']);
-
-									if ($nolay==1){
-
-										echo "<div class='row'>";
-
-									}
-
-										echo "<div class='col-md-4'>
-
-											<div class='icon-box-small'>
-
-												<i class='fa fa-leaf main-bg filled shape'></i>
-
-												<div class='icon-sm-desc'>
-
-													<h3 class='bold uppercase'><a href='blog-single.php?pid=$btl[id]'>$btl[judul]</a></h3>
-
-													<p>$kontentampill</p>
-
-												</div>
-
-											</div>
-
-										</div>";
-
-									if ($nolay==3){
-
-
-
-										echo "</div>";//row
-
-									}
-
-									$nolay++;
-
-									if ($nolay==4){
-
-										$nolay=1;
-
-									}
-
-
-
-
-
-								}
-
-							?>
-
-							<!--<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-leaf main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">Clean, Valid HTML5 Code</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-							<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-recycle main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">Fully Customizable</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-							<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-puzzle-piece main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">High Quality Design</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-						</div>
-
-						<div class="row margin-top-40">
-
-							<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-legal main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">SEO Optimized Template</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-							<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-legal main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">SEO Optimized Template</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-							<div class="col-md-4">
-
-								<div class="icon-box-small">
-
-									<i class="fa fa-legal main-bg filled shape"></i>
-
-									<div class="icon-sm-desc">
-
-										<h3 class="bold uppercase">SEO Optimized Template</h3>
-
-										<p>Proin gravida nibh vel velit auctor enean sollicitud lorem quis bibendum auctor, nisi elit consequipsum.</p>
-
-									</div>
-
-								</div>
-
-							</div>
-
-						</div>-->
-
-					</div>
-
-				</div>
-
-								<?php
-
-									$sqlgetcontent2="SELECT * FROM `frontpage` WHERE `konten_foto`!='' AND `kategori`='1' ORDER BY RAND() LIMIT 1";
-
-									$getcontent2=$conn->query($sqlgetcontent2);
-
-									$cf2=$getcontent2->fetch_assoc();
-
-								?>
-
-
-
-				<div class="section lg-padding padding-bottom-0" style="background-image:url('foto_konten/<?php echo "$cf2[konten_foto]";?>');background-size:cover">
-
-					<div class="container">
-
-						<div class="heading main-heading centered ">
-
-							<h3 class="white">Infografis</h3>
-
-							<h4 class="sub-title white">Statistik <span class="main-color"><?php echo "$lsp[nama]";?></span></h4>
-
-							<div class="heading-separator"><span class="main-bg"></span><span class="dark-bg"></span></div>
-
-						</div>
-
-						<p class="heading-desc centered white">Pencapaian <?php echo "$lsp[nama]"; ?> dalam angka.</p>
-
-						
-
-						<div class="row">
-
-							<?php
-
-								$sqlgetjumasesor="SELECT * FROM `asesor`";
-
-								$getjumasesor=$conn->query($sqlgetjumasesor);
-
-								$jumasesor=$getjumasesor->num_rows;
-
-								$sqlgetjumtuk="SELECT * FROM `tuk`";
-
-								$getjumtuk=$conn->query($sqlgetjumtuk);
-
-								$jumtuk=$getjumtuk->num_rows;
-
-								$sqlgetjumskema="SELECT * FROM `skema_kkni`";
-
-								$getjumskema=$conn->query($sqlgetjumskema);
-
-								$jumskema=$getjumskema->num_rows;
-
-								$sqlgetjumasesi="SELECT * FROM `asesi`";
-
-								$getjumasesi=$conn->query($sqlgetjumasesi);
-
-								$jumasesi=$getjumasesi->num_rows;
-
-
-
-							?>
-
-							<div class="col-md-3">
-
-								<div class="c-chart" data-dimension="250" data-text="<?php echo "$jumasesor"; ?>" data-info="Asesor" data-width="20" data-fontsize="55" data-percent="<?php echo "$jumasesor"; ?>" data-fgcolor="#a9bf04" data-bgcolor="#989898" data-type="half" data-icon="fa-task" data-fill="#fff"></div>
-
-							</div>
-
-							
-
-							<div class="col-md-3">
-
-								<div class="c-chart" data-dimension="250" data-text="<?php echo "$jumtuk"; ?>" data-info="TUK" data-width="20" data-fontsize="55" data-percent="<?php echo "$jumtuk"; ?>" data-fgcolor="#a9bf04" data-bgcolor="#989898" data-type="half" data-icon="fa-task" data-fill="#fff"></div>
-
-							</div>
-
-							
-
-							<div class="col-md-3">
-
-								<div class="c-chart" data-dimension="250" data-text="<?php echo "$jumskema"; ?>" data-info="Skema" data-width="20" data-fontsize="55" data-percent="<?php echo "$jumskema"; ?>" data-fgcolor="#a9bf04" data-bgcolor="#989898" data-type="half" data-icon="fa-task" data-fill="#fff"></div>
-
-							</div>
-
-							
-
-							<div class="col-md-3">
-
-								<div class="c-chart" data-dimension="250" data-text="<?php echo "$jumasesi"; ?>" data-info="Peserta" data-width="20" data-fontsize="55" data-percent="<?php echo "$jumasesi"; ?>" data-fgcolor="#a9bf04" data-bgcolor="#989898" data-type="half" data-icon="fa-task" data-fill="#fff"></div>
-
-							</div>
-
-
-
-						</div>
-
-					</div>
-
-				</div>
-
-				
-
-				<div class="section">
-
-					<div class="container">
-
-						
-
-						<div class="heading main-heading centered ">
-
-							<h3>Asesor Kami</h3>
-
-							<h4 class="sub-title">Anggota Tim Asesor <span class="main-color"><?php echo "$lsp[nama]"; ?></span></h4>
-
-							<div class="heading-separator"><span class="main-bg"></span><span class="dark-bg"></span></div>
-
-						</div>
-
-						<p class="heading-desc centered">Tim kami terdiri dari Asesor Profesional yang terdiri dari Profesor, Doktor dan Tenaga Ahli pada bidangnya.</p>
-
-						<?php
-
-							echo "<div class='row'>";
-
-							$sqlgetasesor="SELECT * FROM `asesor` ORDER BY RAND() LIMIT 4";
-
-							$getasesor=$conn->query($sqlgetasesor);
-
-							while ($asr=$getasesor->fetch_assoc()){
-
-								if (!empty($asr['gelar_depan'])){
-
-									if (!empty($asr['gelar_blk'])){
-
-										$namaasesor=$asr['gelar_depan']." ".$asr['nama'].", ".$asr['gelar_blk'];
-
-									}else{
-
-										$namaasesor=$asr['gelar_depan']." ".$asr['nama'];
-
-									}
-
-								}else{
-
-									if (!empty($asr['gelar_blk'])){
-
-										$namaasesor=$asr['nama'].", ".$asr['gelar_blk'];
-
-									}else{
-
-										$namaasesor=$asr['nama'];
-
-									}
-
-								}
-
-
-
-								echo "<div class='col-md-3'>
-
-										<div class='team-box box-3 shape lg'>
-
-											<div class='team-img'>
-
-												<span></span>";
-
-												if (empty($asr['foto'])){
-
-													echo "<img src='images/defaultasesor.jpg' width='300px' height='400px'>";
-
-												}else{
-
-													echo "<img alt='Foto $namaasesor' src='foto_asesor/$asr[foto]' width='300px' height='400px'>";
-
-												}
-
-											echo "</div>
-
-											<div class='team-details main-bg'>
-
-												<h3 class='team-name'>$namaasesor</h3>
-
-												<h5 class='team-pos white'>Asesor</h5>
-
-												<!--<ul class='social-list'>
-
-													<li><a href='https://www.facebook.com/$asr[facebook]' class='fa fa-facebook shape sm'></a></li>
-
-													<li><a href='#' class='fa fa-linkedin shape sm'></a></li>
-
-													<li><a href='#' class='fa fa-twitter shape sm'></a></li>
-
-												</ul>-->
-
-											</div>
-
-										</div>
-
-									</div>";
-
-							}
-
-							echo "</div>";
-
-						?>
-
-					</div>
-
-				</div>
-
-				
-
-				<div class="section gry-bg">
-
-					<div class="container">
-
-						
-
-						<div class="row">
-
-							<div class="col-md-8">
-
-								<div class="heading sub-head">
-
-									<h3 class="bolder head-4 uppercase">Info <span class="main-color">Terkini</span></h3>
-
-								</div>
-
-								
-
-								<div class="row">
-
-									<div class="blog-posts show-arrows horizontal-slider" data-slides_count="2" data-scroll_amount="2" data-slider-speed="300" data-slider-infinite="1" data-slider-dots="0">
-
-										<?php
-
-										$sqlgetkategoriid="SELECT * FROM `frontpage_kategori` WHERE `kategori`='berita'";
-
-										$getkategoriid=$conn->query($sqlgetkategoriid);
-
-										$katid=$getkategoriid->fetch_assoc();
-
-										$sqlgetkontenberita="SELECT * FROM `frontpage` WHERE `kategori`='$katid[id]' ORDER BY `tanggal_terbit` DESC";
-
-										$getkontenberita=$conn->query($sqlgetkontenberita);
-
-										while ($bt=$getkontenberita->fetch_assoc()){
-											$pertanyaanx=str_replace("<p>","",$bt['konten']);
-											$pertanyaanx2=str_replace("</p>","",$pertanyaanx);
-											$pertanyaanx3=str_replace("&hellip;",";",$pertanyaanx2);
-											$pertanyaanx4=str_replace("&lsquo;","'",$pertanyaanx3);
-											$pertanyaanx5=str_replace("&rsquo;","'",$pertanyaanx4);
-											$pertanyaanx6=str_replace("&ldquo;",'"',$pertanyaanx5);
-											$pertanyaanx7=str_replace("<strong>",'',$pertanyaanx6);
-											$pertanyaanx8=str_replace("</strong>",'',$pertanyaanx7);
-											$pertanyaanx9=str_replace("<b>",'',$pertanyaanx8);
-											$pertanyaanxa=str_replace("</b>",'',$pertanyaanx9);
-											$pertanyaanxb=str_replace("<",'',$pertanyaanxa);
-											$pertanyaanxc=str_replace(">",'',$pertanyaanxb);
-
-											$kontennya=str_replace("&nbsp;",' ',$pertanyaanxc);
-											$kontentampil=substr($kontennya,0,150)."...";
-
-											$tanggalberita=tgl_indo($bt['tanggal_terbit']);
-
-											echo "<div class='post-item col-md-4'>
-
-												<div class='post-image'>
-
-													<a href='blog-single.php?pid=$bt[id]'>";
-
-														if (!empty($bt['konten_foto'])){
-
-															echo "<img src='foto_konten/$bt[konten_foto]' alt='$bt[judul]'>";
-
-														}else{
-
-															echo "<img src='images/default.jpg' alt='$bt[judul]'>";
-
-														}
-
-														echo "<i class='fa fa-book post-icon'></i>
-
-													</a>
-
-												</div>
-
-												<article class='post-content main-border'>
-
-													<div class='post-info-container'>
-
-														<div class='post-info'>
-
-															<h2><a href='blog-single.php?pid=$bt[id]'>$bt[judul]</a></h2>
-
-															<ul class='post-meta'>
-
-																<li class='meta-user'><i class='fa fa-user'></i>By: <a href='#'>Admin</a></li>
-
-																<li class='meta_date'><i class='fa fa-clock-o'></i>$tanggalberita</li>
-
-															</ul>
-
-														</div>
-
-													</div>
-
-													<p>$kontentampil <br/><a class='more_btn' href='blog-single.php?pid=$bt[id]'>Selengkapnya >></a></p>
-
-												</article>
-
-											</div>";
-
-										}
-
-										?>
-
-
-
-										
-
-									</div>
-
-								</div>
-
-								
-
-							</div>
-
-							
-
-							<div class="col-md-4">								
-
-								<div class="heading sub-head">
-
-									<h3 class="bolder head-4 uppercase">Jadwal Asesmen Terkini</h3>
-
-								</div>
-
-								<p>Agenda/ jadwal penyelenggaraan uji kompetensi <?php echo $lsp['nama'];?> yang dapat anda ikuti dapat dilihat pada data sebagai berikut.</p>
-
-								<div class="testimonials testimonials-1 horizontal-slider t_slider-1" data-slides_count="1" data-scroll_amount="1" data-slider-speed="300" data-slider-infinite="1" data-slider-dots="1">
-
-									<?php
-
-				$sqlgetkategoriid2="SELECT * FROM `jadwal_asesmen` ORDER BY `tgl_asesmen` DESC LIMIT 10";
-
-				$getkategoriid2=$conn->query($sqlgetkategoriid2);
-
-				$nobt=1;
-
-				while ($bt2=$getkategoriid2->fetch_assoc()){
-
-					echo "<div class='testimonials-bg main-bg'>
-
-						<div class='testimonials-img'>
-
-							<img alt='' src='assets/images/testimonials/$nobt.jpg'>
-
-						</div>
-
-						<div class='testimonials-name white'>";
-
-					echo "$bt2[nama_kegiatan]<br>";
-
-					$sqlgetskema="SELECT * FROM `skema_kkni` WHERE `id`='$bt2[id_skemakkni]'";
-
-					$getskema=$conn->query($sqlgetskema);
-
-					$skema=$getskema->fetch_assoc();
-
-					echo "<strong>$skema[judul]</strong>";
-
-					echo "<br>
-
-					<span class='alter-bg testo-pos'>".tgl_indo($bt2['tgl_asesmen'])." sd. ".tgl_indo($bt2['tgl_asesmen_akhir'])." Pukul $bt2[jam_asesmen]</span>
-
-					</div>";
-					if(!empty($bt2['tempat_asesmen'])){
-						$sqlgettuk="SELECT * FROM `tuk` WHERE `id`='$bt2[tempat_asesmen]'";
-						$gettuk=$conn->query($sqlgettuk);
-						$tuk=$gettuk->fetch_assoc();
-						echo "<p>$tuk[nama]<br>$tuk[alamat]</p>";
-					}else{
-						echo "<p>Tempat asesmen belum ditentukan.</p>";
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?php echo e($lsp['nama']); ?> — Sertifikasi Profesi</title>
+<meta name="description" content="Lembaga Sertifikasi Profesi <?php echo e($lsp['nama']); ?>. Pendaftaran uji kompetensi, skema sertifikasi, jadwal asesmen, dan Tempat Uji Kompetensi.">
+<meta name="keywords" content="<?php echo e($lsp['meta_keywords']); ?>">
+<link rel="shortcut icon" href="favicon.ico">
+<style>
+:root{
+	--ink:#1c2431;
+	--ink-soft:#5b6472;
+	--navy:#16283f;
+	--navy-deep:#0f1c2e;
+	--gold:#b9922e;
+	--gold-soft:#f3ead2;
+	--paper:#f7f6f2;
+	--card:#ffffff;
+	--line:#e5e1d8;
+	--radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.65}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.25}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:26px;height:66px}
+.brand{display:flex;align-items:center;gap:11px;font-family:Georgia,serif;font-size:17px;font-weight:700;letter-spacing:.2px}
+.brand img{height:40px;width:auto}
+.brand .mark{width:38px;height:38px;border-radius:9px;background:var(--navy);color:var(--gold-soft);display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:1px}
+.nav ul{display:flex;align-items:center;gap:4px;list-style:none;margin-left:auto}
+.nav ul li{position:relative}
+.nav ul a{display:block;padding:8px 12px;font-size:14.5px;color:var(--ink-soft);border-radius:8px}
+.nav ul a:hover{color:var(--ink);background:var(--paper)}
+.nav li ul{display:none;position:absolute;top:100%;left:0;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(15,28,46,.12);padding:6px;margin:0;flex-direction:column;align-items:stretch}
+.nav li:hover > ul{display:flex}
+.nav li ul a{padding:8px 12px;font-size:14px;white-space:nowrap}
+.btn{display:inline-block;padding:10px 20px;border-radius:10px;font-size:14.5px;font-weight:600;border:1px solid transparent;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{box-shadow:0 8px 20px rgba(185,146,46,.35)}
+.btn-line{border-color:rgba(255,255,255,.45);color:#fff}
+.btn-line:hover{background:rgba(255,255,255,.08)}
+.btn-navy{background:var(--navy);color:#fff}
+.nav .btn{margin-left:6px}
+#nav-toggle{display:none}
+.burger{display:none;margin-left:auto;cursor:pointer;padding:8px;border-radius:8px}
+.burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px 0;border-radius:2px}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-deep) 70%);color:#fff;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-140px;top:-140px;width:460px;height:460px;border-radius:50%;background:radial-gradient(circle,rgba(185,146,46,.28),transparent 65%)}
+.hero-in{position:relative;z-index:1;padding:86px 0 72px;max-width:720px}
+.kicker{display:inline-block;font-size:12.5px;letter-spacing:2.2px;text-transform:uppercase;color:var(--gold-soft);border:1px solid rgba(243,234,210,.35);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+.hero h1{font-size:clamp(30px,4.6vw,46px);color:#fff;margin-bottom:18px}
+.hero p{font-size:17px;color:#c6cedb;max-width:560px;margin-bottom:32px}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border-top:1px solid rgba(255,255,255,.14)}
+.stat{background:rgba(15,28,46,.55);padding:20px 10px;text-align:center}
+.stat b{display:block;font-family:Georgia,serif;font-size:26px;color:var(--gold-soft)}
+.stat span{font-size:13px;color:#9fabbd;letter-spacing:.4px}
+
+/* ---------- sections ---------- */
+section{padding:72px 0}
+.sec-head{max-width:640px;margin-bottom:38px}
+.sec-head .tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sec-head h2{font-size:clamp(24px,3vw,32px);margin:8px 0 10px}
+.sec-head p{color:var(--ink-soft)}
+
+/* langkah */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px}
+.step .no{font-family:Georgia,serif;font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px;margin-bottom:10px}
+.step h3{font-size:16.5px;margin-bottom:8px}
+.step p{font-size:14px;color:var(--ink-soft)}
+
+/* skema */
+#skema{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.skema-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.skema-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px;background:var(--paper);display:flex;flex-direction:column;gap:12px;transition:box-shadow .15s ease,transform .15s ease}
+.skema-card:hover{box-shadow:0 14px 34px rgba(15,28,46,.10);transform:translateY(-2px)}
+.badge{align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:var(--gold-soft);color:#8a6a1c;padding:4px 11px;border-radius:999px}
+.skema-card h3{font-size:19px}
+.skema-card .kode{font-size:13px;color:var(--ink-soft)}
+.skema-meta{display:flex;gap:18px;font-size:13.5px;color:var(--ink-soft);border-top:1px dashed var(--line);padding-top:12px}
+.skema-meta b{color:var(--ink)}
+.skema-act{display:flex;gap:10px;margin-top:auto;padding-top:6px}
+.skema-act .btn{padding:9px 16px;font-size:13.5px}
+.btn-ghost{border-color:var(--line);color:var(--ink);background:#fff}
+.btn-ghost:hover{border-color:var(--gold)}
+
+/* jadwal */
+.jadwal-tbl{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.jadwal-tbl th{background:var(--navy);color:#e8ecf3;font-size:13px;letter-spacing:.8px;text-transform:uppercase;text-align:left;padding:13px 18px;font-weight:600}
+.jadwal-tbl td{padding:15px 18px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:top}
+.jadwal-tbl tr:hover td{background:#fbfaf7}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 11px;border-radius:999px}
+.pill-open{background:#e5f2e8;color:#256c3a}
+.pill-run{background:#fdf1d8;color:#8a6a1c}
+.tbl-scroll{overflow-x:auto;border-radius:var(--radius)}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:44px 30px;text-align:center;color:var(--ink-soft)}
+.empty b{display:block;font-family:Georgia,serif;font-size:18px;color:var(--ink);margin-bottom:6px}
+
+/* tuk */
+#tuk{background:#fff;border-top:1px solid var(--line)}
+.tuk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.tuk-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:26px}
+.tuk-card h3{font-size:17.5px;margin-bottom:6px}
+.tuk-card p{font-size:14px;color:var(--ink-soft)}
+
+/* footer */
+footer{background:var(--navy-deep);color:#aab4c4}
+.foot{display:grid;grid-template-columns:2fr 1.2fr 1.2fr;gap:44px;padding:58px 0 44px}
+.foot h4{font-family:Georgia,serif;color:#fff;font-size:16px;margin-bottom:14px}
+.foot p,.foot li{font-size:14px;line-height:1.8}
+.foot ul{list-style:none}
+.foot a:hover{color:#fff}
+.foot .lic b{color:var(--gold-soft)}
+.copy{border-top:1px solid rgba(255,255,255,.12);padding:18px 0;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.copy a{color:#8a95a8}
+
+/* responsive */
+@media (max-width:860px){
+	.steps{grid-template-columns:repeat(2,1fr)}
+	.stats{grid-template-columns:repeat(2,1fr)}
+	.foot{grid-template-columns:1fr;gap:30px}
+	.burger{display:block}
+	.nav ul{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;padding:10px 16px 16px;gap:2px}
+	#nav-toggle:checked ~ ul{display:flex}
+	.nav li ul{display:flex;position:static;border:0;box-shadow:none;padding-left:16px}
+	.nav .btn{margin:8px 0 0}
+}
+@media (max-width:540px){
+	.steps{grid-template-columns:1fr}
+	.hero-in{padding:64px 0 56px}
+}
+</style>
+</head>
+<body>
+
+<header>
+	<div class="wrap nav">
+		<a class="brand" href="index.php">
+			<?php if ($logo_ada) { ?>
+				<img src="images/logolsp.png" alt="Logo <?php echo e($lsp['nama']); ?>">
+			<?php } else { ?>
+				<span class="mark">LSP</span>
+			<?php } ?>
+			<span><?php echo e($lsp['nama']); ?></span>
+		</a>
+		<label class="burger" for="nav-toggle" aria-label="Menu">
+			<span></span><span></span><span></span>
+		</label>
+		<input type="checkbox" id="nav-toggle">
+		<ul>
+			<?php
+			// Navigasi dikelola dari dashboard admin (tabel `menu`).
+			$getmenu = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='NULL'");
+			while ($mu = $getmenu->fetch_assoc()) {
+				$sub = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='$mu[id]'");
+				if ($sub->num_rows > 0) {
+					echo "<li><a href='#'>" . e($mu['nama_menu']) . " &#9662;</a><ul>";
+					while ($smu = $sub->fetch_assoc()) {
+						echo "<li><a href='" . e($smu['link']) . "'>" . e($smu['nama_menu']) . "</a></li>";
 					}
-
-					echo "</div>";
-
-					$nobt++;
-
+					echo "</ul></li>";
+				} else {
+					echo "<li><a href='" . e($mu['link']) . "'>" . e($mu['nama_menu']) . "</a></li>";
 				}
-
-
-
-									?>
-
-								</div>
-
-								
-
-							</div>							
-
-							
-
-						</div>
-
-					</div>
-
-				</div>
-
-				
-
-				
-
-										    			    
-
-		    	<!-- Footer start -->
-
-			    <footer id="footWrapper">
-
-			    	<div class="footer-top main-bg">
-					<div class="padding-vertical-40 main-bg">
-
-			    		<div class="container">
-							<div class="row">
-								<br/>
-								<?php
-									if(!empty($lsp['googlemapcode'])){
-										echo "<h2 class='cta_heading uppercase bold white centered'><span class='black-color uppercase bolder'>Lokasi</span> $lsp[nama]</h2>
-										<br/>";
-										$googlemapcode=str_replace("600","100%",$lsp['googlemapcode']);
-										echo $googlemapcode;
-									}
-								?>
-								<br/>
-							</div>
-						</div>
-			    	</div>
-					</div>
-			    	<div class="footer-middle">
-
-					    <div class="container">
-
-						    <div class="row">
-
-						    	
-
-						    	<!-- main menu footer cell start -->
-
-							    <div class="col-md-4 first">
-
-								    <h3>Menu</h3>
-
-								    <ul class="menu-widget">
-
-							<?php
-
-							$sqlgetmenub="SELECT * FROM `menu`";
-
-							$getmenub=$conn->query($sqlgetmenub);
-
-							$nomub=1;
-
-							while ($mub=$getmenub->fetch_assoc()){
-
-								$sqlsubmenu0b="SELECT * FROM `menu` WHERE `menu_induk`='$mub[id]'";
-
-								$submenu0b=$conn->query($sqlsubmenu0b);
-
-								$jumsubb=$submenu0b->num_rows;
-
-								if ($jumsubb==0){
-
-									//while ($smub=$submenu0b->fetch_assoc()){
-
-										echo "<li><a href='$mub[link]'>$mub[nama_menu]</a></li>";
-
-
-
-									//}
-
-								}
-
-								echo "</li>";
-
-								$nomub++;
-
-							}
-
-							?>
-
-								    </ul>
-
-							    </div>
-
-							    <!-- main menu footer cell start -->
-
-							    
-
-							    <!-- Our Friends footer cell start -->
-
-							    <!--<div class="col-md-3">
-
-							    	<h3>Flickr Photos</h3>
-
-							    	<p>You can checkout some of our amazing photos on flickr. </p>
-
-							    	<ul id="flickrFeed" class="flickr-widget"></ul>
-
-							    </div>-->
-
-							    <!-- Our Friends footer cell start -->
-
-							    
-
-							    <!-- Useful Links footer cell start -->
-
-							    <div class="col-md-4">
-
-							    	<h3>Jadwal Asesmen Terkini</h3>
-
-							    	<ul class="tags hover-effect">
-
-									<?php
-
-				$sqlgetkategoriid2="SELECT DISTINCT `id_skemakkni`,`tgl_asesmen`,`tempat_asesmen` FROM `jadwal_asesmen` ORDER BY `tgl_asesmen` DESC LIMIT 10";
-
-				$getkategoriid2=$conn->query($sqlgetkategoriid2);
-
-				$nobt=1;
-
-				/*echo "<div style='overflow-x:auto;'>
-
-				<table id='example2' class='table table-bordered table-striped'>
-
-				<thead><tr><th>No.</th><th>Agenda Kegiatan Asesmen</th><th>Tempat (TUK)</th></tr></thead>
-
-				<tbody>";*/
-
-				while ($bt2=$getkategoriid2->fetch_assoc()){
-
-					echo "<li class='shape sm'>&nbsp;";
-
-					//echo "$nobt $bt2[nama_kegiatan]<br>";
-
-					$sqlgetskema="SELECT * FROM `skema_kkni` WHERE `id`='$bt2[id_skemakkni]'";
-
-					$getskema=$conn->query($sqlgetskema);
-
-					$skema=$getskema->fetch_assoc();
-
-					//echo "$skema[judul]";
-
-					echo tgl_indo($bt2['tgl_asesmen'])."&nbsp;";
-
-					//echo " Pukul $bt2[jam_asesmen]";
-
-					$sqlgettuk="SELECT * FROM `tuk` WHERE `id`='$bt2[tempat_asesmen]'";
-
-					$gettuk=$conn->query($sqlgettuk);
-
-					$tuk=$gettuk->fetch_assoc();
-
-					//echo "$tuk[nama]<br>$tuk[alamat]";
-
-					
-
-					echo "</li>";
-
-					$nobt++;
-
-				}
-
-
-
-									?>
-
-								    </ul>
-								</div>
-								<div class="col-md-4 last contact-widget">
-
-								    <h3>Lisensi BNSP</h3>
-								    <ul class="details">
-									<li><i class="fa fa-envelope shape"></i><span><span class="heavy-font">No. Lisensi BNSP: </span><?php echo "$lsp[no_lisensi]"; ?></span></li>
-									<li><i class="fa fa-envelope shape"></i><span><span class="heavy-font">No. SK Lisensi BNSP: </span><?php echo "$lsp[nomor_sk]"; ?></span></li>
-									<li><i class="fa fa-calendar shape"></i><span><span class="heavy-font">Masa Berlaku Lisensi: </span><?php echo "$lsp[masa_berlaku]"; ?></span></li>
-									</ul>
-							    </div>
-
-							    <!-- Useful Links footer cell start -->
-
-							    
-
-							    <!-- Tags Cloud footer cell start -->
-
-							    <div class="col-md-4 last contact-widget">
-
-								    <h3>Hubungi Kami</h3>
-
-								    <ul class="details">
-
-								    	<li><i class="fa fa-map-marker shape"></i><span><span class="heavy-font">Kantor Pusat: </span>
-
-						<?php echo "<h4>$lsp[nama]</h4>
-
-						<p>$lsp[alamat]<br>";
-
-							$sql1="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$lsp[id_wilayah]'";
-
-							$tampil1=$conn->query($sql1);
-
-							$wil1=$tampil1->fetch_assoc();
-
-							$sql2="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$wil1[id_induk_wilayah]'";
-
-							$tampil2=$conn->query($sql2);
-
-							$wil2=$tampil2->fetch_assoc();
-
-							$sql3="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$wil2[id_induk_wilayah]'";
-
-							$tampil3=$conn->query($sql3);
-
-							$wil3=$tampil3->fetch_assoc();
-
-							echo "$wil1[nm_wil], $wil2[nm_wil], $wil3[nm_wil] 
-
-							<span>Kode Pos: $lsp[kodepos]</span>
-
-						</p>";
-
-						?></span></li>
-
-								    	<li><i class="fa fa-envelope shape"></i><span><span class="heavy-font">Email: </span><?php echo "<a href='mailto:$lsp[email]'>$lsp[email]</a>"; ?></span></li>
-
-								    	<li><i class="fa fa-phone shape"></i><span><span class="heavy-font">Tel: </span><?php echo "<a href='tel:$lsp[telepon]'>$lsp[telepon]</a>"; ?></span></li>
-										<?php 
-										$nohptujuan=$lsp['wa'];
-										$first_letter = substr($nohptujuan[0], 0, 1);
-										$rest = substr($nohptujuan, 1);
-										$mes2 = str_replace('0', '62', $first_letter);
-										$nowatujuan=$mes2.$rest;
-										?>
-								    	<li><i class="fa fa-whatsapp shape"></i><span><span class="heavy-font">WhatsApp: </span><?php echo "<a href='https://api.whatsapp.com/send?phone=$nowatujuan&text=Salam, saya mau tanya tentang $lsp[nama]'>$lsp[wa]</a>"; ?></span></li>
-
-								    </ul>
-
-							    </div>
-
-							    <!-- Tags Cloud footer cell start -->
-							    <div class="clearfix margin-bottom-30">
-								</div>
-
-							    							    							    
-
-						    </div>
-
-						    
-
-						    <!--<div class="bottom-md-footer">
-
-							    
-
-							    <div class="col-md-7">
-
-								    <label>Follow Us On:</label>
-
-								    <ul class="social-list">
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Dribbble" href="#" class="fa fa-dribbble shape sm">dribbble</a></li>
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Facebook" href="#" class="fa fa-facebook shape sm">facebook</a></li>
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Linkedin" href="#" class="fa fa-linkedin shape sm">linkedin</a></li>
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Skype" href="#" class="fa fa-skype shape sm">skype</a></li>
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Twitter" href="#" class="fa fa-twitter shape sm">twitter</a></li>
-
-									    <li><a data-toggle="tooltip" data-placement="top" title="Behance" href="#" class="fa fa-behance shape sm">twitter</a></li>
-
-								    </ul>
-
-							    </div>
-
-						    	
-
-							    
-
-							    <div class="f-right col-md-5 nl">
-
-							    	<form action="link-to-your-site" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" target="_blank" novalidate class="NL">
-
-							    		
-
-							    		<label>Subscribe to our NewsLetters:</label>
-
-							    		
-
-							    		<input class="form-control shape" type="email" value="" name="EMAIL" id="mce-EMAIL" placeholder="Enter your email here" required />
-
-							    		
-
-							    		<input type="submit" name="subscribe" id="mc-embedded-subscribe" class="btn main-bg shape" value="Subscribe" />
-
-							    		
-
-							    		<div class="hidden"><input type="text" name="name-of-the-hidden-field" value=""></div>
-
-							    		
-
-		   								 <div class="nl-note"><span></span></div>
-
-		   								 
-
-							    	</form>
-
-							    </div>
-
-							    
-
-						    </div>-->
-
-						    
-
-					    </div>	
-
-				    </div>
-
-				    			    
-
-				    <!-- footer bottom bar start -->
-
-				    <div class="footer-bottom">
-
-					    <div class="container">
-
-				    		<div class="row">
-
-					    		<!-- footer copyrights left cell -->
-
-					    		<div class="copyrights col-md-10 first">© Copyrights <b class="main-color"><?php echo "$lsp[nama]";?></b> 2019. All rights reserved.</div>
-
-					    						    		
-
-					    		<!-- footer social links right cell start -->
-
-							    <div class="col-md-2 last">
-
-							    	<ul class="footer-menu f-right">
-
-							
-
-								    </ul>
-
-							    </div>
-
-							    <!-- footer social links right cell end -->
-
-							    
-
-				    		</div>
-
-					    </div>
-
-				    </div>
-
-				    <!-- footer bottom bar end -->
-
-				</footer>
-
-		    	<!-- Footer end -->
-				
-		    </div>
-			
-			<a href='https://api.whatsapp.com/send?phone=<?php echo $nowatujuan; ?>&text=Salam, saya mau tanya tentang sertifikasi di <?php echo $lsp['nama']; ?>' style='background:none; display: block; width: 50px; height: 50px; line-height: 50px; text-align: center; color: black; font-size: 20px; font-weight: bold; border-radius: 50%; -webkit-border-radius: 50%; text-decoration: none; transition: ease all 0.3s; position: fixed; left: 0px; bottom: 0px; tab-index: 0'><img src='wa-logo.png' width='48px' height='48px'/></a>
-
+			}
+			?>
+			<a class="btn btn-gold" href="daftarasesi.php">Daftar Sekarang</a>
+		</ul>
+	</div>
+</header>
+
+<div class="hero">
+	<div class="wrap hero-in">
+		<span class="kicker">Lembaga Sertifikasi Profesi &middot; Lisensi BNSP</span>
+		<h1>Sertifikasi kompetensi yang diakui, prosesnya sederhana.</h1>
+		<p>Daftar uji kompetensi di <?php echo e($lsp['nama']); ?>, pilih skema yang sesuai bidang Anda, ikuti asesmen di TUK, dan dapatkan sertifikat kompetensi ber-lisensi BNSP.</p>
+		<div class="cta">
+			<a class="btn btn-gold" href="daftarasesi.php">Daftar Uji Kompetensi</a>
+			<a class="btn btn-line" href="#skema">Lihat Skema</a>
+			<a class="btn btn-line" href="telusursertifikat.php">Cek Sertifikat</a>
 		</div>
-
-		
-
-		    	
-
-		<!-- Back to top Link -->
-
-	    <a id="to-top"><span class="fa fa-chevron-up shape main-bg"></span></a>
-
-
-
-
-
-	    <!-- Load JS plugins file -->
-
- 		<script type="text/javascript" src="assets/js/assets.min.js"></script>
-
- 		
-
- 		<!-- SLIDER REVOLUTION  -->
-
-		<script type="text/javascript" src="assets/revolution/js/jquery.themepunch.tools.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/jquery.themepunch.revolution.min.js"></script>
-
-		
-
-		<!-- SLIDER REVOLUTION 5.0 EXTENSIONS  
-
-			(Load Extensions only on Local File Systems !  +
-
-			The following part can be removed on Server for On Demand Loading) -->
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.actions.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.carousel.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.kenburn.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.layeranimation.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.migration.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.navigation.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.parallax.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.slideanims.min.js"></script>
-
-		<script type="text/javascript" src="assets/revolution/js/extensions/revolution.extension.video.min.js"></script>
-
-		<!-- END SLIDER REVOLUTION 5.0 EXTENSIONS -->
-
-		<script type="text/javascript">
-
-			var tpj=jQuery;			
-
-			var revapi4;
-
-			tpj(window).load(function() {
-
-				if(tpj("#slider").revolution == undefined){
-
-					revslider_showDoubleJqueryError("#rev_slider_4_1");
-
-				}else{
-
-					revapi4 = tpj("#slider").show().revolution({
-
-						sliderType:"standard",
-
-						jsFileLocation:"assets/revolution/js/",
-
-						sliderLayout:"fullscreen",
-
-						dottedOverlay:"none",
-
-						delay:9000,
-
-						navigation: {
-
-							keyboardNavigation:"off",
-
-							keyboard_direction: "horizontal",
-
-							mouseScrollNavigation:"off",
-
-							onHoverStop:"off",
-
-							touch:{
-
-								touchenabled:"on",
-
-								swipe_threshold: 75,
-
-								swipe_min_touches: 1,
-
-								swipe_direction: "horizontal",
-
-								drag_block_vertical: false
-
-							}
-
-							,
-
-							arrows: {
-
-								style:"zeus",
-
-								enable:true,
-
-								hide_onmobile:true,
-
-								hide_under:600,
-
-								hide_onleave:true,
-
-								hide_delay:200,
-
-								hide_delay_mobile:1200,
-
-								tmp:'<div class="tp-title-wrap">  	<div class="tp-arr-imgholder"></div> </div>',
-
-								left: {
-
-									h_align:"left",
-
-									v_align:"center",
-
-									h_offset:30,
-
-									v_offset:0
-
-								},
-
-								right: {
-
-									h_align:"right",
-
-									v_align:"center",
-
-									h_offset:30,
-
-									v_offset:0
-
-								}
-
-							}
-
-						},
-
-						viewPort: {
-
-							enable:true,
-
-							outof:"pause",
-
-							visible_area:"80%"
-
-						},
-
-						responsiveLevels:[1240,1024,778,480],
-
-						gridwidth:[1240,1024,778,480],
-
-						gridheight:[600,600,500,400],
-
-						lazyType:"none",
-
-						parallax: {
-
-							type:"mouse",
-
-							origo:"slidercenter",
-
-							speed:2000,
-
-							levels:[2,3,4,5,6,7,12,16,10,50],
-
-						},
-
-						shadow:0,
-
-						spinner:"off",
-
-						stopLoop:"off",
-
-						stopAfterLoops:-1,
-
-						stopAtSlide:-1,
-
-						shuffle:"off",
-
-						autoHeight:"off",
-
-						hideThumbsOnMobile:"off",
-
-						hideSliderAtLimit:0,
-
-						hideCaptionAtLimit:0,
-
-						hideAllCaptionAtLilmit:0,
-
-						debugMode:false,
-
-						fallbacks: {
-
-							simplifyAll:"off",
-
-							nextSlideOnWindowFocus:"off",
-
-							disableFocusListener:false,
-
-						}
-
-					});
-
-					
-
-					revapi4.bind("revolution.slide.onchange",function (e,data) {
-
-					if($('.top-head').hasClass('transparent') || $('.top-head').hasClass('boxed-transparent')){
-
-						if($('#slider ul > li').eq(data.slideIndex-1).hasClass('dark') ){
-
-							$('.top-head').removeClass('not-dark');
-
-							$('.top-head').addClass('dark');
-
-							var logo = $('.logo').find('img').attr('src').replace("logo.png", "logo-light.png");
-
-							$('.logo').find('img').attr('src',logo);
-
-						} else {
-
-							$('.top-head').removeClass('dark');
-
-							$('.top-head').addClass('not-dark');
-
-							var logo = $('.logo').find('img').attr('src').replace("logo-light.png", "logo.png");
-
-							$('.logo').find('img').attr('src',logo);
-
-						}
-
-						if($('.top-head').hasClass('sticky-nav')){
-
-							var logo = $('.logo').find('img').attr('src').replace("logo-light.png", "logo.png");
-
-							$('.logo').find('img').attr('src',logo);
-
-						}
-
-					}
-
-	            });
-
-				}
-
-			});	/*ready*/
-
-		</script>
-
-				
-
-		<!-- general script file -->
-
-		<script type="text/javascript" src="assets/js/script.js"></script>
-
-		
-
-	</body>
-
+	</div>
+	<div class="stats">
+		<div class="stat"><b><?php echo (int)$jum_skema['n']; ?></b><span>Skema Sertifikasi</span></div>
+		<div class="stat"><b><?php echo (int)$jum_asesor['n']; ?></b><span>Asesor Kompeten</span></div>
+		<div class="stat"><b><?php echo (int)$jum_asesi['n']; ?></b><span>Peserta Terdaftar</span></div>
+		<div class="stat"><b><?php echo (int)$jum_tuk['n']; ?></b><span>Tempat Uji Kompetensi</span></div>
+	</div>
+</div>
+
+<section id="alur">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="tag">Alur Sertifikasi</span>
+			<h2>Empat langkah menuju sertifikat kompetensi</h2>
+		</div>
+		<div class="steps">
+			<div class="step">
+				<div class="no">01</div>
+				<h3>Buat Akun &amp; Daftar</h3>
+				<p>Isi <a href="daftarasesi.php" style="color:var(--gold);font-weight:600">formulir pendaftaran</a> secara online, unggah persyaratan administrasi.</p>
+			</div>
+			<div class="step">
+				<div class="no">02</div>
+				<h3>Pilih Skema</h3>
+				<p>Tentukan skema sertifikasi sesuai bidang, lengkapi asesmen mandiri (APL-02).</p>
+			</div>
+			<div class="step">
+				<div class="no">03</div>
+				<h3>Ikuti Asesmen</h3>
+				<p>Hadir sesuai jadwal di Tempat Uji Kompetensi, diases oleh asesor kompeten.</p>
+			</div>
+			<div class="step">
+				<div class="no">04</div>
+				<h3>Terima Sertifikat</h3>
+				<p>Peserta yang direkomendasikan kompeten menerima sertifikat BNSP.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section id="skema">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="tag">Skema Sertifikasi</span>
+			<h2>Pilih skema sesuai bidang Anda</h2>
+			<p>Setiap skema mengacu pada SKKNI dan diuji oleh asesor berlisensi BNSP.</p>
+		</div>
+		<div class="skema-grid">
+			<?php
+			$getskema = $conn->query("SELECT * FROM `skema_kkni` WHERE `aktif`='Y' ORDER BY `judul` ASC");
+			while ($sk = $getskema->fetch_assoc()) {
+				$idsk = (int)$sk['id'];
+				$unit  = $conn->query("SELECT COUNT(*) AS n FROM `unit_kompetensi` WHERE `id_skemakkni`='$idsk'")->fetch_assoc();
+				$biaya = $conn->query("SELECT MIN(`nominal`) AS n FROM `biaya_sertifikasi` WHERE `id_skemakkni`='$idsk' AND `nominal`>0")->fetch_assoc();
+			?>
+			<div class="skema-card">
+				<span class="badge"><?php echo e($sk['jenis_skema'] ?: 'Skema'); ?></span>
+				<h3><?php echo e($sk['judul']); ?></h3>
+				<div class="kode">Kode: <?php echo e($sk['kode_skema']); ?></div>
+				<div class="skema-meta">
+					<span><b><?php echo (int)$unit['n']; ?></b> unit kompetensi</span>
+					<?php if (!empty($biaya['n'])) { ?>
+					<span>mulai <b>Rp <?php echo number_format($biaya['n'], 0, ',', '.'); ?></b></span>
+					<?php } ?>
+				</div>
+				<div class="skema-act">
+					<a class="btn btn-navy" href="daftarasesi.php">Daftar</a>
+					<a class="btn btn-ghost" href="skema.php?idskx=<?php echo $idsk; ?>">Detail Skema</a>
+				</div>
+			</div>
+			<?php } ?>
+		</div>
+	</div>
+</section>
+
+<section id="jadwal">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="tag">Jadwal Asesmen</span>
+			<h2>Jadwal uji kompetensi terdekat</h2>
+		</div>
+		<?php
+		$getjadwal = $conn->query(
+			"SELECT * FROM `jadwal_asesmen`
+			 WHERE `status` IN ('Terkonfirmasi','Berlangsung') AND `tgl_asesmen` >= CURDATE()
+			 ORDER BY `tgl_asesmen` ASC LIMIT 8"
+		);
+		if ($getjadwal && $getjadwal->num_rows > 0) {
+		?>
+		<div class="tbl-scroll">
+		<table class="jadwal-tbl">
+			<tr><th>Kegiatan</th><th>Skema</th><th>Tanggal Asesmen</th><th>Tempat</th><th>Metode</th><th>Status</th></tr>
+			<?php
+			while ($jd = $getjadwal->fetch_assoc()) {
+				$idskj = $conn->real_escape_string($jd['id_skemakkni']);
+				$skj = $conn->query("SELECT `judul` FROM `skema_kkni` WHERE `id`='$idskj'")->fetch_assoc();
+				$pill = ($jd['status'] == 'Berlangsung') ? 'pill-run' : 'pill-open';
+			?>
+			<tr>
+				<td><?php echo e($jd['nama_kegiatan']); ?></td>
+				<td><?php echo e($skj ? $skj['judul'] : '-'); ?></td>
+				<td><?php echo e(tgl_indo($jd['tgl_asesmen'])); ?></td>
+				<td><?php echo e($jd['tempat_asesmen']); ?></td>
+				<td><?php echo e($jd['pelaksanaan']); ?></td>
+				<td><span class="pill <?php echo $pill; ?>"><?php echo e($jd['status']); ?></span></td>
+			</tr>
+			<?php } ?>
+		</table>
+		</div>
+		<?php } else { ?>
+		<div class="empty">
+			<b>Belum ada jadwal asesmen yang dibuka.</b>
+			Daftarkan diri Anda terlebih dahulu — kami akan menghubungi Anda begitu jadwal tersedia.
+			<div style="margin-top:18px"><a class="btn btn-gold" href="daftarasesi.php">Daftar Uji Kompetensi</a></div>
+		</div>
+		<?php } ?>
+		<p style="margin-top:16px;font-size:14px;color:var(--ink-soft)">Jadwal lengkap dapat dilihat di halaman <a href="jadwal.php" style="color:var(--gold);font-weight:600">Jadwal Asesmen</a>.</p>
+	</div>
+</section>
+
+<section id="tuk">
+	<div class="wrap">
+		<div class="sec-head">
+			<span class="tag">Tempat Uji Kompetensi</span>
+			<h2>Lokasi pelaksanaan asesmen</h2>
+		</div>
+		<div class="tuk-grid">
+			<?php
+			$gettuk = $conn->query("SELECT * FROM `tuk` WHERE `aktif`='Y' ORDER BY `nama` ASC");
+			while ($tk = $gettuk->fetch_assoc()) {
+			?>
+			<div class="tuk-card">
+				<h3><?php echo e($tk['nama']); ?></h3>
+				<p><?php echo e($tk['alamat']); ?><?php if (!empty($tk['kelurahan'])) echo ', ' . e($tk['kelurahan']); ?></p>
+			</div>
+			<?php } ?>
+		</div>
+		<p style="margin-top:16px;font-size:14px;color:var(--ink-soft)">Informasi selengkapnya di halaman <a href="tuk.php" style="color:var(--gold);font-weight:600">TUK</a>.</p>
+	</div>
+</section>
+
+<footer>
+	<div class="wrap">
+		<div class="foot">
+			<div>
+				<h4><?php echo e($lsp['nama']); ?></h4>
+				<p>
+					<?php echo e($lsp['alamat']); ?><br>
+					<?php
+					$lokasi = array_filter(array($wil_kec, $wil_kota, $wil_prop));
+					if ($lokasi) echo e(implode(', ', $lokasi)) . '<br>';
+					if (!empty($lsp['kodepos'])) echo 'Kode Pos: ' . e($lsp['kodepos']);
+					?>
+				</p>
+			</div>
+			<div class="lic">
+				<h4>Lisensi BNSP</h4>
+				<p>
+					No. Lisensi: <b><?php echo e($lsp['no_lisensi']); ?></b><br>
+					<?php if (!empty($lsp['nomor_sk'])) { ?>No. SK: <b><?php echo e($lsp['nomor_sk']); ?></b><br><?php } ?>
+					Berlaku s.d. <b><?php echo e(tgl_indo($lsp['masa_berlaku'])); ?></b>
+				</p>
+			</div>
+			<div>
+				<h4>Kontak &amp; Portal</h4>
+				<ul>
+					<?php if (!empty($lsp['email'])) { ?><li>Email: <a href="mailto:<?php echo e($lsp['email']); ?>"><?php echo e($lsp['email']); ?></a></li><?php } ?>
+					<?php if (!empty($lsp['telepon']) && $lsp['telepon'] != '-') { ?><li>Telepon: <?php echo e($lsp['telepon']); ?></li><?php } ?>
+					<?php if (!empty($lsp['wa']) && $lsp['wa'] != '-') { ?><li>WhatsApp: <a href="https://wa.me/<?php echo e(preg_replace('/\D/', '', $lsp['wa'])); ?>"><?php echo e($lsp['wa']); ?></a></li><?php } ?>
+					<li style="margin-top:10px">
+						<a href="asesi/">Portal Asesi</a> &middot;
+						<a href="asesor/">Asesor</a> &middot;
+						<a href="admin/">Admin</a>
+					</li>
+				</ul>
+			</div>
+		</div>
+		<div class="copy">
+			<span>&copy; <?php echo date('Y'); ?> <?php echo e($lsp['nama']); ?>. Seluruh hak cipta dilindungi.</span>
+			<span><a href="faq.php">FAQ</a> &middot; <a href="pengaduan.php">Pengaduan</a> &middot; <a href="telusursertifikat.php">Telusur Sertifikat</a></span>
+		</div>
+	</div>
+</footer>
+
+</body>
 </html>
