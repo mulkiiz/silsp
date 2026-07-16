@@ -13,7 +13,7 @@
 deployment:
   tasks:
     - export DEPLOYPATH=/home/jurz2196/silsp.jurnalsinta.id
-    - /usr/bin/rsync -rltD --exclude=.git --exclude=.cpanel.yml --exclude=.gitignore --exclude=CLAUDE.md --exclude=CATATAN-DEPLOY.md --exclude=README.md --exclude=config/koneksi.php ./ $DEPLOYPATH/
+    - /usr/bin/rsync -rltD --exclude=.git --exclude=.cpanel.yml --exclude=.gitignore --exclude=CLAUDE.md --exclude=CATATAN-DEPLOY.md --exclude=README.md --exclude=migrasi-db.sql --exclude=config/koneksi.php ./ $DEPLOYPATH/
     # Deploy pertama: buat koneksi.php dari templat bila belum ada (cp -n =
     # no-clobber, tidak akan menimpa koneksi.php yang sudah diisi kredensial).
     - /bin/cp -n $DEPLOYPATH/config/koneksi.example.php $DEPLOYPATH/config/koneksi.php || true

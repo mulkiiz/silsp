@@ -43,10 +43,30 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
 
 File `.cpanel.yml` di root repo mengatur deployment otomatis:
 
-1. cPanel >> **Git™ Version Control** >> Create — clone `https://github.com/mulkiiz/silsp.git`
-   (repo private: pakai clone URL SSH dan daftarkan deploy key dari cPanel ke GitHub).
-   Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` — **bukan**
-   langsung ke document root.
+Repo GitHub ini **private**, jadi clone HTTPS dari cPanel gagal dengan error
+`could not read Username for 'https://github.com'`. Wajib pakai **SSH + deploy key**:
+
+1. **Buat SSH key di cPanel** (menu Terminal, atau SSH):
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/silsp_deploy -N ""
+   printf 'Host github.com\n  IdentityFile ~/.ssh/silsp_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config
+   ssh-keyscan github.com >> ~/.ssh/known_hosts
+   chmod 600 ~/.ssh/config ~/.ssh/silsp_deploy
+   cat ~/.ssh/silsp_deploy.pub
+   ```
+2. **Daftarkan public key** (output `cat` terakhir) di GitHub:
+   repo silsp >> Settings >> **Deploy keys** >> Add deploy key — centang
+   read-only saja (jangan beri write access).
+   Tes dari terminal cPanel: `ssh -T git@github.com` (harus muncul
+   "Hi mulkiiz/silsp! You've successfully authenticated").
+3. cPanel >> **Git™ Version Control** >> Create — Clone URL:
+   `ssh://git@github.com/mulkiiz/silsp.git`
+   Clone ke folder repo terpisah, contoh `/home/<user>/repositories/silsp` —
+   **bukan** langsung ke document root.
+
+   (Alternatif tanpa SSH: pakai GitHub fine-grained personal access token
+   di URL `https://<token>@github.com/mulkiiz/silsp.git` — kurang disarankan
+   karena token tersimpan plaintext di server.)
 2. **Sesuaikan `DEPLOYPATH`** di `.cpanel.yml` dengan document root
    `silsp.jurnalsinta.id` (cek di cPanel >> Domains). Sekarang terisi
    `/home/jurz2196/silsp.jurnalsinta.id` — ubah bila beda.
@@ -64,7 +84,9 @@ diabaikan — set lewat MultiPHP INI Editor: `max_input_vars = 10000`.
 ## Checklist deploy ke silsp.jurnalsinta.id
 
 - [ ] Export DB lokal, import ke server baru
-- [ ] `UPDATE identitas SET url_domain = 'silsp.jurnalsinta.id';`
+- [ ] Jalankan **`migrasi-db.sql`** (root repo) di DB server — mengganti semua
+      referensi domain lama (identitas, lsp, persetujuan_dokumen) dan membuat
+      link menu relatif; idempotent, aman dijalankan ulang
 - [ ] Buat `config/koneksi.php` dari `koneksi.example.php` dengan kredensial server
 - [ ] Pastikan folder `file_*`, `foto_*`, `images` writable (lihat Panduan Instalasi)
 - [ ] `max_input_vars > 7000` (cek `.htaccess` / php.ini)
