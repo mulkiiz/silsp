@@ -15,7 +15,7 @@ tema_header('Sertifikasi Profesi');
 <div class="hero">
 	<div class="wrap hero-in">
 		<span class="kicker">Lembaga Sertifikasi Profesi &middot; Lisensi BNSP</span>
-		<h1>Sertifikasi kompetensi yang diakui, prosesnya sederhana.</h1>
+		<h1>Sertifikasilah Kompetensi Anda</h1>
 		<p>Daftar uji kompetensi di <?php echo e($lsp['nama']); ?>, pilih skema yang sesuai bidang Anda, ikuti asesmen di TUK, dan dapatkan sertifikat kompetensi ber-lisensi BNSP.</p>
 		<div class="cta">
 			<a class="btn btn-gold" href="daftarasesi.php">Daftar Uji Kompetensi</a>
