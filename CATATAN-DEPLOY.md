@@ -32,11 +32,16 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
 1b. **Tabel `menu` — perampingan menu atas (Juli 2026).** Menu atas disisakan
    Home, Login, Profil, Jadwal; FAQ/Pendaftaran/TUK disembunyikan dengan
    `menu_induk='0'` (tidak dihapus, bisa dikembalikan ke `'NULL'`).
+   Revisi berikutnya: baris id 10 (bekas "Pendaftaran Baru") di-repurpose jadi
+   menu Skema, TUK ditampilkan lagi. Menu final: Home, Skema, Profil, TUK,
+   Jadwal + Login (dropdown, dirender paling kanan oleh index.php).
    Jalankan juga di DB production:
    ```sql
    UPDATE menu SET nama_menu='Home' WHERE id=1;
    UPDATE menu SET nama_menu='Profil' WHERE id=12;
-   UPDATE menu SET menu_induk='0' WHERE id IN (9,10,15);
+   UPDATE menu SET menu_induk='0' WHERE id=9;
+   UPDATE menu SET nama_menu='Skema', link='skema.php', menu_induk='NULL' WHERE id=10;
+   UPDATE menu SET menu_induk='NULL' WHERE id=15;
    ```
 
 2. **Tabel `identitas`, kolom `url_domain`** — masih `lspunsoed.id` (belum diubah).

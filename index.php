@@ -86,7 +86,9 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdro
 .btn-line{border-color:rgba(255,255,255,.45);color:#fff}
 .btn-line:hover{background:rgba(255,255,255,.08)}
 .btn-navy{background:var(--navy);color:#fff}
-.nav .btn{margin-left:6px}
+.nav .nav-login{margin-left:10px}
+.nav .nav-login > a{border:1px solid var(--line);border-radius:10px;padding:8px 16px;color:var(--ink);font-weight:600;background:#fff}
+.nav .nav-login > a:hover{border-color:var(--gold);background:#fff}
 #nav-toggle{display:none}
 .burger{display:none;margin-left:auto;cursor:pointer;padding:8px;border-radius:8px}
 .burger span{display:block;width:22px;height:2px;background:var(--ink);margin:5px 0;border-radius:2px}
@@ -199,21 +201,25 @@ footer{background:var(--navy-deep);color:#aab4c4}
 		<ul>
 			<?php
 			// Navigasi dikelola dari dashboard admin (tabel `menu`).
+			// Item dengan submenu (Login) ditahan dulu agar tampil paling kanan.
+			$menu_dropdown = array();
 			$getmenu = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='NULL'");
 			while ($mu = $getmenu->fetch_assoc()) {
 				$sub = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='$mu[id]'");
 				if ($sub->num_rows > 0) {
-					echo "<li><a href='#'>" . e($mu['nama_menu']) . " &#9662;</a><ul>";
-					while ($smu = $sub->fetch_assoc()) {
-						echo "<li><a href='" . e($smu['link']) . "'>" . e($smu['nama_menu']) . "</a></li>";
-					}
-					echo "</ul></li>";
+					$menu_dropdown[] = array('induk' => $mu, 'sub' => $sub->fetch_all(MYSQLI_ASSOC));
 				} else {
 					echo "<li><a href='" . e($mu['link']) . "'>" . e($mu['nama_menu']) . "</a></li>";
 				}
 			}
+			foreach ($menu_dropdown as $md) {
+				echo "<li class='nav-login'><a href='#'>" . e($md['induk']['nama_menu']) . " &#9662;</a><ul>";
+				foreach ($md['sub'] as $smu) {
+					echo "<li><a href='" . e($smu['link']) . "'>" . e($smu['nama_menu']) . "</a></li>";
+				}
+				echo "</ul></li>";
+			}
 			?>
-			<a class="btn btn-gold" href="daftarasesi.php">Daftar Sekarang</a>
 		</ul>
 	</div>
 </header>
