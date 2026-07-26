@@ -1,14 +1,23 @@
 # SILSP membutuhkan max_input_vars > 7000 (form asesmen memuat ribuan field).
-# Catatan: direktif php_value hanya bekerja bila PHP berjalan sebagai modul
-# Apache / LSAPI. Jika server memakai PHP-FPM dan baris ini menyebabkan
-# error 500, hapus baris ini lalu atur lewat MultiPHP INI Editor di cPanel
-# (atau php.ini): max_input_vars = 10000
+# display_errors dimatikan agar notice PHP legacy tidak merusak output PDF
+# (FPDF error "Some data has already been output") — error tetap tercatat
+# ke file error_log. Samakan perilaku dengan hosting.
+# Catatan: direktif php_value/php_flag hanya bekerja bila PHP berjalan sebagai
+# modul Apache / LSAPI. Jika server memakai PHP-FPM dan baris ini menyebabkan
+# error 500, hapus lalu atur lewat MultiPHP INI Editor di cPanel:
+#   max_input_vars = 10000, display_errors = Off
 <IfModule mod_php.c>
 php_value max_input_vars 10000
+php_flag display_errors off
+php_flag log_errors on
 </IfModule>
 <IfModule mod_php7.c>
 php_value max_input_vars 10000
+php_flag display_errors off
+php_flag log_errors on
 </IfModule>
 <IfModule lsapi_module>
 php_value max_input_vars 10000
+php_flag display_errors off
+php_flag log_errors on
 </IfModule>
