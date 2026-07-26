@@ -44,6 +44,17 @@ dan hal yang perlu disesuaikan saat deploy ke domain baru (silsp.jurnalsinta.id)
    UPDATE menu SET menu_induk='NULL' WHERE id=15;
    ```
 
+1c. **Set dokumen MUK 13 skema (Juli 2026).** 11 skema baru + konten uji
+   dimasukkan ke DB lokal (skema 3-13); skema 1 (Ilmuan Data) & 2 (Staf SDM)
+   sudah ada, hanya ditambah konten IA. Tabel terisi: `skema_kkni`,
+   `unit_kompetensi`, `skema_kelompokpekerjaan`, `kelompok_pekerjaan`,
+   `skema_persyaratan`, `skema_persyaratantuk`, dan konten uji
+   `skema_dit` (FR.IA.04A), `skema_ditpertanyaan` (FR.IA.04B),
+   `skema_pertanyaanlisan` (FR.IA.07). Untuk production: jalankan
+   **`muk-13-skema.sql`** (idempotent, hapus+insert) di phpMyAdmin —
+   file ada di folder Desktop `muk-production` (tidak di repo karena
+   data konten, bukan kode).
+
 2. **Tabel `identitas`, kolom `url_domain`** — masih `lspunsoed.id` (belum diubah).
    Dipakai untuk membangun URL absolut di: link tanda tangan QR form IA (asesi),
    notifikasi email, dan callback BRIVA. Saat deploy ke domain baru **wajib** diubah:
