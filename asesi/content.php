@@ -321,7 +321,7 @@ if( isset( $_REQUEST['hapusskema'] ))
 					$sqllsp="SELECT `id`,`kode_skema`,`judul` FROM `skema_kkni` WHERE `aktif`='Y' ORDER BY `id` ASC, `kode_skema` ASC";
 					$lsp=$conn->query($sqllsp);
 					while ($pm=$lsp->fetch_assoc()){
-						echo "<tr class=gradeX><td>$no</td><td><b>$pm[kode_skema]</b></td><td>$pm[judul]";
+						echo "<tr class=gradeX><td>$no</td><td><div style='font-weight:600;color:#3c8dbc;font-size:15px'>$pm[judul]</div><small class='text-muted'>$pm[kode_skema]</small></td><td>$pm[judul]";
 						//$sqlgetskkni=$conn->query("SELECT * FROM `skkni` WHERE `id`='$pm[id_skkni]'");
 						//$ns=$sqlgetskkni->fetch_assoc();
 						//echo "<td>$ns[nama]</td>";
