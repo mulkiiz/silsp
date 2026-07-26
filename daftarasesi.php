@@ -78,6 +78,33 @@
 		footer.ftr-site .ftr-copy{border-top:1px solid rgba(255,255,255,.12);padding:18px 0;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 		footer.ftr-site .ftr-copy a{color:#8a95a8}
 		@media(max-width:860px){footer.ftr-site .ftr-grid{grid-template-columns:1fr;gap:28px}}
+		/* Header menyesuaikan beranda */
+		header.nh-site{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.97);border-bottom:1px solid #e5e1d8;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+		header.nh-site .nh-nav{display:flex;align-items:center;gap:26px;height:66px;max-width:1080px;margin:0 auto;padding:0 22px}
+		header.nh-site .nh-brand{display:flex;align-items:center;gap:11px;font-family:Georgia,serif;font-size:17px;font-weight:700;color:#1c2431;text-decoration:none}
+		header.nh-site .nh-brand img{height:40px;width:auto}
+		header.nh-site .nh-brand .nh-mark{width:38px;height:38px;border-radius:9px;background:#16283f;color:#f3ead2;display:flex;align-items:center;justify-content:center;font-size:15px;letter-spacing:1px}
+		header.nh-site ul{display:flex;align-items:center;gap:4px;list-style:none;margin:0 0 0 auto;padding:0}
+		header.nh-site ul li{position:relative}
+		header.nh-site ul a{display:block;padding:8px 12px;font-size:14.5px;color:#5b6472;border-radius:8px;text-decoration:none}
+		header.nh-site ul a:hover{color:#1c2431;background:#f7f6f2}
+		header.nh-site li ul{display:none;position:absolute;top:calc(100% + 4px);right:0;left:auto;min-width:210px;background:#fff;border:1px solid #e5e1d8;border-radius:12px;box-shadow:0 14px 34px rgba(15,28,46,.14);padding:8px;flex-direction:column;align-items:stretch}
+		header.nh-site li:hover>ul{display:flex}
+		header.nh-site li ul::before{content:'Masuk sebagai';display:block;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#b9922e;padding:6px 12px 8px;border-bottom:1px solid #e5e1d8;margin-bottom:6px}
+		header.nh-site li ul a{padding:9px 12px;font-size:14px;white-space:nowrap}
+		header.nh-site .nh-login{margin-left:10px}
+		header.nh-site .nh-login>a{border:1px solid #e5e1d8;border-radius:10px;padding:8px 16px;color:#1c2431;font-weight:600}
+		header.nh-site .nh-login>a:hover{border-color:#b9922e}
+		header.nh-site .nh-burger{display:none;margin-left:auto;cursor:pointer;padding:8px}
+		header.nh-site .nh-burger span{display:block;width:22px;height:2px;background:#1c2431;margin:5px 0;border-radius:2px}
+		header.nh-site #nh-toggle{display:none}
+		@media(max-width:860px){
+			header.nh-site .nh-burger{display:block}
+			header.nh-site ul{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;border-bottom:1px solid #e5e1d8;flex-direction:column;align-items:stretch;padding:10px 16px 16px;margin:0}
+			header.nh-site #nh-toggle:checked~ul{display:flex}
+			header.nh-site li ul{display:flex;position:static;border:0;box-shadow:none;padding-left:16px}
+			header.nh-site .nh-login{margin:8px 0 0}
+		}
 		</style>
 
 	</head>
@@ -95,76 +122,40 @@
 
 		<div class="pageWrapper animsition">
 			
-			<header class="top-head" data-sticky="true">
-		    	<div class="container fluid-header">
-			    	<!-- Logo start -->
-			    	<div class="logo">
-				    	<a href="index.php"><img alt="" src="images/logolsp.png" /></a>
-				    </div>
-				    <!-- Logo end -->
-				    
-					<div class="f-right responsive-nav">
-						<!-- top navigation menu start -->
-						<nav class="top-nav nav-animate to-bottom">
-							<ul>
-							<?php
-							$sqlgetmenu="SELECT * FROM `menu` WHERE `menu_induk`='NULL'";
-							$getmenu=$conn->query($sqlgetmenu);
-							$nomu=1;
-							while ($mu=$getmenu->fetch_assoc()){
-								$sqlsubmenu0="SELECT * FROM `menu` WHERE `menu_induk`='$mu[id]'";
-								$submenu0=$conn->query($sqlsubmenu0);
-								$jumsub=$submenu0->num_rows;
-								// tampil menu level 1
-								if ($jumsub > 0){
-									echo "<li><a href='#'>$mu[nama_menu]</a><ul>";
-									while($smu=$submenu0->fetch_assoc()){
-										$sqlsubmenu="SELECT * FROM `menu` WHERE `menu_induk`='$smu[id]'";
-										$submenu=$conn->query($sqlsubmenu);
-										$jumsubmenu=$submenu->num_rows;
-										// tampil menu level 2
-										if($jumsubmenu > 0){
-											echo "<li><a href='#'>$smu[nama_menu]</a><ul>";
-											while($smu2=$submenu->fetch_assoc()){
-												$sqlsubmenu2="SELECT * FROM `menu` WHERE `menu_induk`='$smu2[id]'";
-												$submenu2=$conn->query($sqlsubmenu2);
-												$jumsubmenu2=$submenu2->num_rows;	
-												// tampil menu level 3
-												echo "<li><a href='$smu2[link]'>$smu2[nama_menu]</a></li>";
-											}
-											echo "</ul></li>";
-										}else{
-											echo "<li><a href='$smu[link]'>$smu[nama_menu]</a></li>";
-										}
-									}
-									echo "</ul></li>";
-								}else{
-									echo "<li><a href='$mu[link]'>$mu[nama_menu]</a></li>";
-								}
-								$nomu++;
+			<?php if (!function_exists('ftr_e')) { function ftr_e($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
+$nh_logo = file_exists(__DIR__ . '/images/logolsp.png'); ?>
+			<header class="nh-site">
+				<div class="nh-nav">
+					<a class="nh-brand" href="index.php">
+						<?php if ($nh_logo) { ?><img src="images/logolsp.png" alt="Logo <?php echo ftr_e($dtlsp['nama']); ?>"><?php } else { ?><span class="nh-mark">LSP</span><?php } ?>
+						<span><?php echo ftr_e($dtlsp['nama']); ?></span>
+					</a>
+					<label class="nh-burger" for="nh-toggle" aria-label="Menu"><span></span><span></span><span></span></label>
+					<input type="checkbox" id="nh-toggle">
+					<ul>
+						<?php
+						// navigasi dari tabel menu; item bersubmenu (Login) dirender paling kanan
+						$nh_dd = array();
+						$nhm = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='NULL'");
+						while ($mu = $nhm->fetch_assoc()) {
+							$sub = $conn->query("SELECT * FROM `menu` WHERE `menu_induk`='$mu[id]'");
+							if ($sub->num_rows > 0) {
+								$nh_dd[] = array('induk' => $mu, 'sub' => $sub->fetch_all(MYSQLI_ASSOC));
+							} else {
+								echo "<li><a href='" . ftr_e($mu['link']) . "'>" . ftr_e($mu['nama_menu']) . "</a></li>";
 							}
-							?>
-
-							</ul>
-						</nav>
-						<!-- top navigation menu end -->
-						    
-					    <div class="f-right">
-					    	<!-- top search start -->
-						    <div class="top-search">
-					    		<a href="#" class="main-color"><span class="fa fa-search"></span></a>
-						    	<div class="search-box">
-					    			<input type="text" name="t" placeHolder="Ketik dan tekan Enter..." />
-						    	</div>
-						    </div>
-						    <!-- top search end -->
-
-						    
-					    </div>
-					    
-					</div>
-		    	</div>
-		    </header>
+						}
+						foreach ($nh_dd as $md) {
+							echo "<li class='nh-login'><a href='#'>" . ftr_e($md['induk']['nama_menu']) . " &#9662;</a><ul>";
+							foreach ($md['sub'] as $smu) {
+								echo "<li><a href='" . ftr_e($smu['link']) . "'>" . ftr_e($smu['nama_menu']) . "</a></li>";
+							}
+							echo "</ul></li>";
+						}
+						?>
+					</ul>
+				</div>
+			</header>
 		    		    
 		    <div id="contentWrapper">
 		    
