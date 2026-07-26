@@ -3500,7 +3500,7 @@ elseif ($_GET['module']=='editprofil'){
 						$pendidikan=$conn->query($sqlpendidikan);
 						while ($pdd=$pendidikan->fetch_assoc()){
 							echo "<option value='$pdd[id]'";
-							if ($pdd['id']==$rowAgen['pendidikan']){
+							if ($pdd['id']==$rowAgen['pendidikan'] || (empty($rowAgen['pendidikan']) && $pdd['id']==4)){
 								echo "selected";
 							}
 							echo ">$pdd[jenjang_pendidikan]</option>";					
@@ -3653,7 +3653,7 @@ elseif ($_GET['module']=='editprofil'){
 							$sqlgetpekerjaan="SELECT * FROM `pekerjaan` ORDER BY `id` ASC";
 							$getpekerjaan=$conn->query($sqlgetpekerjaan);
 							while ($krj=$getpekerjaan->fetch_assoc()){
-								echo "<option value='$krj[id]' ";if ($krj['id']==$rowAgen['pekerjaan']){echo "selected";}echo ">$krj[pekerjaan]</option>";
+								echo "<option value='$krj[id]' ";if ($krj['id']==$rowAgen['pekerjaan'] || (empty($rowAgen['pekerjaan']) && $krj['id']==3)){echo "selected";}echo ">$krj[pekerjaan]</option>";
 							}
 						echo "</select>
 					</div>
@@ -3661,42 +3661,42 @@ elseif ($_GET['module']=='editprofil'){
 				<div class='col-md-12'>			
 					<div class='form-group'>
 						<label>Jabatan / Posisi saat magang</label>
-						<input required type='text'  name='jabatan' value='$rowAgen[jabatan]' class='form-control'>
+						<input required type='text'  name='jabatan' value='".(trim($rowAgen['jabatan'])!==''?$rowAgen['jabatan']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
 				<div class='col-md-12'>			
 					<div class='form-group'>
 						<label>Nama Perusahaan</label>
-						<input required type='text'  name='nama_kantor' value='$rowAgen[nama_kantor]' class='form-control'>
+						<input required type='text'  name='nama_kantor' value='".(trim($rowAgen['nama_kantor'])!==''?$rowAgen['nama_kantor']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
 				<div class='col-md-12'>			
 					<div class='form-group'>
 						<label>Alamat Perusahaan/Alamat Magang</label>
-						<input required type='text'  name='alamat_kantor' value='$rowAgen[alamat_kantor]' class='form-control'>
+						<input required type='text'  name='alamat_kantor' value='".(trim($rowAgen['alamat_kantor'])!==''?$rowAgen['alamat_kantor']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
 				<div class='col-md-6'>			
 					<div class='form-group'>
 						<label>Telp. Perusahaan/Magang</label>
-						<input required type='text'  name='telp_kantor' value='$rowAgen[telp_kantor]' class='form-control'>
+						<input required type='text'  name='telp_kantor' value='".(trim($rowAgen['telp_kantor'])!==''?$rowAgen['telp_kantor']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
 				<div class='col-md-6'>			
 					<div class='form-group'>
 						<label>Fax. Perusahaan/Magang</label>
-						<input required type='text'  name='fax_kantor' value='$rowAgen[fax_kantor]' class='form-control'>
+						<input required type='text'  name='fax_kantor' value='".(trim($rowAgen['fax_kantor'])!==''?$rowAgen['fax_kantor']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
 				<div class='col-md-12'>			
 					<div class='form-group'>
 						<label>Email Perusahaan/Magang</label>
-						<input required type='text'  name='email_kantor' value='$rowAgen[email_kantor]' class='form-control'>
+						<input required type='text'  name='email_kantor' value='".(trim($rowAgen['email_kantor'])!==''?$rowAgen['email_kantor']:'-')."' class='form-control'>
 						</select>
 					</div>
 				</div>
