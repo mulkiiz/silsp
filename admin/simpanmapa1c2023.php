@@ -10,6 +10,7 @@ $urldomain=$iden['url_domain'];
 
 $profilkandidat=$_POST['profil_kandidat'];
 $id_skemakkni=$_POST['id_skema'];
+$idskemaguard=$_POST['id_skema'];
 $modkon1a=$_POST['31a'];
 $modkon1a_ket=$_POST['31a_ket'];
 $modkon1b=$_POST['31b'];
@@ -154,6 +155,10 @@ if ($ttddirnya=='Y'){
 //--------------------------------------------------------------------
 
 // Penyusun dan Validator
+// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+if ($_POST['penyusun1']==''){
+	$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='" . $conn->real_escape_string($idskemaguard) . "' AND `sebagai`='Penyusun-1'");
+}else{
 $sqlgetpenyusun="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_POST[id_skema]' AND `sebagai`='Penyusun-1'";
 $getpenyusun=$conn->query($sqlgetpenyusun);
 $jumpenyusun=$getpenyusun->num_rows;
@@ -326,6 +331,11 @@ if($jumpenyusun>0){
 	}
 	//--------------------------------------------------------------------	
 }
+}
+// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+if ($_POST['penyusun2']==''){
+	$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='" . $conn->real_escape_string($idskemaguard) . "' AND `sebagai`='Penyusun-2'");
+}else{
 $sqlgetpenyusun2="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_POST[id_skema]' AND `sebagai`='Penyusun-2'";
 $getpenyusun2=$conn->query($sqlgetpenyusun2);
 $jumpenyusun2=$getpenyusun2->num_rows;
@@ -498,7 +508,12 @@ if($jumpenyusun2>0){
 	}
 	//--------------------------------------------------------------------
 }
+}
 // Validator 1 MAPA 01
+// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+if ($_POST['validator1']==''){
+	$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='" . $conn->real_escape_string($idskemaguard) . "' AND `sebagai`='Validator-1'");
+}else{
 $sqlgetpenyusunval="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_POST[id_skema]' AND `sebagai`='Validator-1'";
 $getpenyusunval=$conn->query($sqlgetpenyusunval);
 $jumpenyusunval=$getpenyusunval->num_rows;
@@ -671,6 +686,11 @@ if($jumpenyusunval>0){
 	}
 	//--------------------------------------------------------------------
 }
+}
+// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+if ($_POST['validator2']==''){
+	$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='" . $conn->real_escape_string($idskemaguard) . "' AND `sebagai`='Validator-2'");
+}else{
 $sqlgetpenyusunval2="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_POST[id_skema]' AND `sebagai`='Validator-2'";
 $getpenyusunval2=$conn->query($sqlgetpenyusunval2);
 $jumpenyusunval2=$getpenyusunval2->num_rows;
@@ -843,6 +863,7 @@ if($jumpenyusunval2>0){
 	}
 	//--------------------------------------------------------------------
 }				
+}
 echo "<script>alert('Bagian 3 MAPA-01 Telah Tersimpan/Terupdate'); window.location = 'media.php?module=skema'</script>";
 
 ?>

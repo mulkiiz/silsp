@@ -8385,6 +8385,7 @@ elseif ($_GET['module']=='mapa1c-2023'){
 					<tr>
 						<td rowspan='2'>Nama Penyusun</td><td rowspan='2'>:</td><td>1.</td><td>
 						<select name='penyusun1' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusunb="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Penyusun-1'";
 						$getpenyusunb=$conn->query($sqlgetpenyusunb);
 						$penyb=$getpenyusunb->fetch_assoc();
@@ -8398,6 +8399,7 @@ elseif ($_GET['module']=='mapa1c-2023'){
 					<tr>
 						<td>2.</td><td>
 						<select name='penyusun2' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusunb="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Penyusun-2'";
 						$getpenyusunb=$conn->query($sqlgetpenyusunb);
 						$penyb=$getpenyusunb->fetch_assoc();
@@ -8411,6 +8413,7 @@ elseif ($_GET['module']=='mapa1c-2023'){
 					<tr>
 						<td rowspan='2'>Nama Validator</td><td rowspan='2'>:</td><td>1.</td><td>
 						<select name='validator1' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusun2b="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Validator-1'";
 						$getpenyusun2b=$conn->query($sqlgetpenyusun2b);
 						$peny2b=$getpenyusun2b->fetch_assoc();
@@ -8424,6 +8427,7 @@ elseif ($_GET['module']=='mapa1c-2023'){
 					<tr>
 						<td>2.</td><td>
 						<select name='validator2' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusun2b="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Validator-2'";
 						$getpenyusun2b=$conn->query($sqlgetpenyusun2b);
 						$peny2b=$getpenyusun2b->fetch_assoc();
@@ -9585,6 +9589,7 @@ elseif ($_GET['module']=='mapa1c-2023-all'){
 					<tr>
 						<td rowspan='2'>Nama Penyusun</td><td rowspan='2'>:</td><td>1.</td><td>
 						<select name='penyusun1' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusunb="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Penyusun-1'";
 						$getpenyusunb=$conn->query($sqlgetpenyusunb);
 						$penyb=$getpenyusunb->fetch_assoc();
@@ -9598,6 +9603,7 @@ elseif ($_GET['module']=='mapa1c-2023-all'){
 					<tr>
 						<td>2.</td><td>
 						<select name='penyusun2' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusunb="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Penyusun-2'";
 						$getpenyusunb=$conn->query($sqlgetpenyusunb);
 						$penyb=$getpenyusunb->fetch_assoc();
@@ -9611,6 +9617,7 @@ elseif ($_GET['module']=='mapa1c-2023-all'){
 					<tr>
 						<td rowspan='2'>Nama Validator</td><td rowspan='2'>:</td><td>1.</td><td>
 						<select name='validator1' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusun2b="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Validator-1'";
 						$getpenyusun2b=$conn->query($sqlgetpenyusun2b);
 						$peny2b=$getpenyusun2b->fetch_assoc();
@@ -9624,6 +9631,7 @@ elseif ($_GET['module']=='mapa1c-2023-all'){
 					<tr>
 						<td>2.</td><td>
 						<select name='validator2' class='form-control'>";
+						echo "<option value=''>&mdash; Kosongkan (isi manual saat cetak) &mdash;</option>";
 						$sqlgetpenyusun2b="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$_GETidsk' AND `sebagai`='Validator-2'";
 						$getpenyusun2b=$conn->query($sqlgetpenyusun2b);
 						$peny2b=$getpenyusun2b->fetch_assoc();

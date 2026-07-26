@@ -157,6 +157,10 @@ while ($skid=$getskema->fetch_assoc()){
 	//--------------------------------------------------------------------
 
 	// Penyusun dan Validator
+	// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+	if ($_POST['penyusun1']==''){
+		$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Penyusun-1'");
+	}else{
 	$sqlgetpenyusun="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Penyusun-1'";
 	$getpenyusun=$conn->query($sqlgetpenyusun);
 	$jumpenyusun=$getpenyusun->num_rows;
@@ -329,6 +333,11 @@ while ($skid=$getskema->fetch_assoc()){
 		}
 		//--------------------------------------------------------------------	
 	}
+	}
+	// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+	if ($_POST['penyusun2']==''){
+		$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Penyusun-2'");
+	}else{
 	$sqlgetpenyusun2="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Penyusun-2'";
 	$getpenyusun2=$conn->query($sqlgetpenyusun2);
 	$jumpenyusun2=$getpenyusun2->num_rows;
@@ -501,7 +510,12 @@ while ($skid=$getskema->fetch_assoc()){
 		}
 		//--------------------------------------------------------------------
 	}
+	}
 	// Validator 1 MAPA 01
+	// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+	if ($_POST['validator1']==''){
+		$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Validator-1'");
+	}else{
 	$sqlgetpenyusunval="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Validator-1'";
 	$getpenyusunval=$conn->query($sqlgetpenyusunval);
 	$jumpenyusunval=$getpenyusunval->num_rows;
@@ -674,6 +688,11 @@ while ($skid=$getskema->fetch_assoc()){
 		}
 		//--------------------------------------------------------------------
 	}
+	}
+	// Bila dikosongkan: hapus penugasan agar form cetak MAPA-01 kosong (diisi manual)
+	if ($_POST['validator2']==''){
+		$conn->query("DELETE FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Validator-2'");
+	}else{
 	$sqlgetpenyusunval2="SELECT `id_asesor` FROM `asesor_mapa1` WHERE `id_skemakkni`='$id_skemakkni' AND `sebagai`='Validator-2'";
 	$getpenyusunval2=$conn->query($sqlgetpenyusunval2);
 	$jumpenyusunval2=$getpenyusunval2->num_rows;
@@ -846,6 +865,7 @@ while ($skid=$getskema->fetch_assoc()){
 		}
 		//--------------------------------------------------------------------
 	}				
+	}
 	//echo "<script>alert('Bagian 3 MAPA-01 Telah Tersimpan/Terupdate'); window.location = 'media.php?module=skema'</script>";
 }
 echo "<script>alert('Duplikasi Bagian 3 MAPA-01 Telah Tersimpan/Terupdate'); window.location = 'media.php?module=skema'</script>";
