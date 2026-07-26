@@ -52,6 +52,20 @@
 		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 		<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 
+		<style>
+		/* Perapian form pendaftaran asesi */
+		.contact-form .form-input{margin-bottom:16px}
+		.contact-form .form-input label{display:block;margin-bottom:6px;font-weight:600}
+		.contact-form .form-control.shape,
+		.contact-form select.shape{margin-bottom:12px;height:auto;padding:10px 12px}
+		.contact-form select.shape{width:100%}
+		.contact-form .select2-container{width:100% !important;margin-bottom:12px}
+		.contact-form .captcha-group{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
+		.contact-form .captcha-group img{width:200px;height:50px;border:1px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;flex:0 0 auto}
+		.contact-form .captcha-group .captcha-input{flex:1 1 200px;margin:0 !important}
+		.contact-form .captcha-hint{display:block;font-size:12px;color:#8a8a8a;margin-bottom:14px}
+		.contact-form .btn.main-bg.shape{padding:12px 34px;font-weight:600;letter-spacing:.5px}
+		</style>
 
 	</head>
 	<body>
@@ -230,8 +244,12 @@
 									echo"</select>
 								</div>";
 							}
-							echo "<img src='captcha.php' width='100%' height='70' border='1' alt='CAPTCHA'>
-							<input required type='text' name='kode' class='form-control shape' placeholder='Kode Keamanan'>
+							echo "<label>Kode Keamanan<span class='red'>*</span></label>
+							<div class='captcha-group'>
+								<img src='captcha.php' alt='CAPTCHA' title='Klik untuk memuat kode baru' onclick=\"this.src='captcha.php?'+Date.now()\">
+								<input required type='text' name='kode' class='form-control shape captcha-input' placeholder='Ketik kode pada gambar' autocomplete='off'>
+							</div>
+							<span class='captcha-hint'>Klik gambar untuk memuat kode baru.</span>
 							</div>
 
 							<input type='submit' value='DAFTAR' class='btn btn-md main-bg shape'>
