@@ -65,6 +65,19 @@
 		.contact-form .captcha-group .captcha-input{flex:1 1 200px;margin:0 !important}
 		.contact-form .captcha-hint{display:block;font-size:12px;color:#8a8a8a;margin-bottom:14px}
 		.contact-form .btn.main-bg.shape{padding:12px 34px;font-weight:600;letter-spacing:.5px}
+		/* Footer menyesuaikan beranda */
+		footer.ftr-site{background:#0f1c2e;color:#aab4c4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif}
+		footer.ftr-site .container{max-width:1080px;margin:0 auto;padding:0 22px}
+		footer.ftr-site .ftr-grid{display:grid;grid-template-columns:2fr 1.2fr 1.2fr;gap:44px;padding:52px 0 40px}
+		footer.ftr-site h4{font-family:Georgia,'Times New Roman',serif;color:#fff;font-size:16px;margin:0 0 14px}
+		footer.ftr-site p,footer.ftr-site li{font-size:14px;line-height:1.8;color:#aab4c4}
+		footer.ftr-site ul{list-style:none;margin:0;padding:0}
+		footer.ftr-site a{color:#aab4c4;text-decoration:none}
+		footer.ftr-site a:hover{color:#fff}
+		footer.ftr-site .ftr-lic b{color:#f3ead2}
+		footer.ftr-site .ftr-copy{border-top:1px solid rgba(255,255,255,.12);padding:18px 0;font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+		footer.ftr-site .ftr-copy a{color:#8a95a8}
+		@media(max-width:860px){footer.ftr-site .ftr-grid{grid-template-columns:1fr;gap:28px}}
 		</style>
 
 	</head>
@@ -307,190 +320,52 @@
 			    </div>			    
 		    	
 		    	<!-- Footer start -->
-			    <footer id="footWrapper">
-			    	<div class="footer-top main-bg">
-			    		<div class="container">
-							<div id="twitter-feed" class="slick-s shape"></div>
-			    		</div>
-			    	</div>
-			    	<div class="footer-middle">
-					    <div class="container">
-						    <div class="row">
-						    	
-						    	<!-- main menu footer cell start -->
-							    <div class="col-md-4 first">
-								    <h3>Menu</h3>
-								    <ul class="menu-widget">
-							<?php
-							$sqlgetmenub="SELECT * FROM `menu`";
-							$getmenub=$conn->query($sqlgetmenub);
-							$nomub=1;
-							while ($mub=$getmenub->fetch_assoc()){
-								$sqlsubmenu0b="SELECT * FROM `menu` WHERE `menu_induk`='$mub[id]'";
-								$submenu0b=$conn->query($sqlsubmenu0b);
-								$jumsubb=$submenu0b->num_rows;
-								if ($jumsubb==0){
-									//while ($smub=$submenu0b->fetch_assoc()){
-										echo "<li><a href='$mub[link]'>$mub[nama_menu]</a></li>";
-
-									//}
-								}
-								echo "</li>";
-								$nomub++;
-							}
-							?>
-								    </ul>
-							    </div>
-							    <!-- main menu footer cell start -->
-							    
-							    <!-- Our Friends footer cell start -->
-							    <!--<div class="col-md-3">
-							    	<h3>Flickr Photos</h3>
-							    	<p>You can checkout some of our amazing photos on flickr. </p>
-							    	<ul id="flickrFeed" class="flickr-widget"></ul>
-							    </div>-->
-							    <!-- Our Friends footer cell start -->
-							    
-							    <!-- Useful Links footer cell start -->
-							    <div class="col-md-4">
-							    	<h3>Jadwal Asesmen Terkini</h3>
-							    	<ul class="tags hover-effect">
-									<?php
-				$sqlgetkategoriid2="SELECT * FROM `jadwal_asesmen` ORDER BY `tgl_asesmen` DESC LIMIT 10";
-				$getkategoriid2=$conn->query($sqlgetkategoriid2);
-				$nobt=1;
-				/*echo "<div style='overflow-x:auto;'>
-				<table id='example2' class='table table-bordered table-striped'>
-				<thead><tr><th>No.</th><th>Agenda Kegiatan Asesmen</th><th>Tempat (TUK)</th></tr></thead>
-				<tbody>";*/
-				while ($bt2=$getkategoriid2->fetch_assoc()){
-					echo "<li class='shape sm'>&nbsp;";
-					//echo "$nobt $bt2[nama_kegiatan]<br>";
-					$sqlgetskema="SELECT * FROM `skema_kkni` WHERE `id`='$bt2[id_skemakkni]'";
-					$getskema=$conn->query($sqlgetskema);
-					$skema=$getskema->fetch_assoc();
-					//echo "$skema[judul]";
-					echo tgl_indo($bt2['tgl_asesmen'])."&nbsp;";
-					//echo " Pukul $bt2[jam_asesmen]";
-					$sqlgettuk="SELECT * FROM `tuk` WHERE `id`='$bt2[tempat_asesmen]'";
-					$gettuk=$conn->query($sqlgettuk);
-					$tuk=$gettuk->fetch_assoc();
-					//echo "$tuk[nama]<br>$tuk[alamat]";
-					
-					echo "</li>";
-					$nobt++;
-				}
-
-									?>
-								    </ul>
-							    </div>
-							    <!-- Useful Links footer cell start -->
-							    
-							    <!-- Tags Cloud footer cell start -->
-							    <div class="col-md-4 last contact-widget">
-								    <h3>Hubungi Kami</h3>
-								    <ul class="details">
-								    	<li><i class="fa fa-map-marker shape"></i><span><span class="heavy-font">Kantor Pusat: </span>
-						<?php echo "<h4>$dtlsp[nama]</h4>
-						<p>$dtlsp[alamat]<br>";
-							$sql1="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$dtlsp[id_wilayah]'";
-							$tampil1=$conn->query($sql1);
-							$wil1=$tampil1->fetch_assoc();
-							$sql2="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$wil1[id_induk_wilayah]'";
-							$tampil2=$conn->query($sql2);
-							$wil2=$tampil2->fetch_assoc();
-							$sql3="SELECT * FROM  `data_wilayah` WHERE  `id_wil`='$wil2[id_induk_wilayah]'";
-							$tampil3=$conn->query($sql3);
-							$wil3=$tampil3->fetch_assoc();
-							echo "$wil1[nm_wil], $wil2[nm_wil], $wil3[nm_wil] 
-							<span>Kode Pos: $dtlsp[kodepos]</span>
-						</p>";
-						?></span></li>
-								    	<li><i class="fa fa-envelope shape"></i><span><span class="heavy-font">Email: </span><?php echo "$dtlsp[email]"; ?></span></li>
-								    	<li><i class="fa fa-phone shape"></i><span><span class="heavy-font">Tel: </span><?php echo "$dtlsp[telepon]"; ?></span></li>
-								    	<li><i class="fa fa-whatsapp shape"></i><span><span class="heavy-font">WhatsApp: </span><?php echo "$dtlsp[wa]"; ?></span></li>
-								    </ul>
-							    </div>
-							    <!-- Tags Cloud footer cell start -->
-							    
-							    <div class="clearfix margin-bottom-30"></div>
-							    							    							    
-						    </div>
-						    
-						    <!--<div class="bottom-md-footer">
-							    
-							    <div class="col-md-7">
-								    <label>Follow Us On:</label>
-								    <ul class="social-list">
-									    <li><a data-toggle="tooltip" data-placement="top" title="Dribbble" href="#" class="fa fa-dribbble shape sm">dribbble</a></li>
-									    <li><a data-toggle="tooltip" data-placement="top" title="Facebook" href="#" class="fa fa-facebook shape sm">facebook</a></li>
-									    <li><a data-toggle="tooltip" data-placement="top" title="Linkedin" href="#" class="fa fa-linkedin shape sm">linkedin</a></li>
-									    <li><a data-toggle="tooltip" data-placement="top" title="Skype" href="#" class="fa fa-skype shape sm">skype</a></li>
-									    <li><a data-toggle="tooltip" data-placement="top" title="Twitter" href="#" class="fa fa-twitter shape sm">twitter</a></li>
-									    <li><a data-toggle="tooltip" data-placement="top" title="Behance" href="#" class="fa fa-behance shape sm">twitter</a></li>
-								    </ul>
-							    </div>
-						    	
-							    
-							    <div class="f-right col-md-5 nl">
-							    	<form action="link-to-your-site" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" target="_blank" novalidate class="NL">
-							    		
-							    		<label>Subscribe to our NewsLetters:</label>
-							    		
-							    		<input class="form-control shape" type="email" value="" name="EMAIL" id="mce-EMAIL" placeholder="Enter your email here" required />
-							    		
-							    		<input type="submit" name="subscribe" id="mc-embedded-subscribe" class="btn main-bg shape" value="Subscribe" />
-							    		
-							    		<div class="hidden"><input type="text" name="name-of-the-hidden-field" value=""></div>
-							    		
-		   								 <div class="nl-note"><span></span></div>
-		   								 
-							    	</form>
-							    </div>
-							    
-						    </div>-->
-						    
-					    </div>	
-				    </div>
-				    			    
-				    <!-- footer bottom bar start -->
-				    <div class="footer-bottom">
-					    <div class="container">
-				    		<div class="row">
-					    		<!-- footer copyrights left cell -->
-					    		<div class="copyrights col-md-5 first">� Copyrights <b class="main-color"><?php echo "$dtlsp[nama]";?></b> 2019. All rights reserved.</div>
-					    						    		
-					    		<!-- footer social links right cell start -->
-							    <div class="col-md-7 last">
-							    	<ul class="footer-menu f-right">
-							<?php
-							$sqlgetmenub2="SELECT * FROM `menu`";
-							$getmenub2=$conn->query($sqlgetmenub2);
-							$nomub2=1;
-							while ($mub2=$getmenub2->fetch_assoc()){
-								$sqlsubmenu0b2="SELECT * FROM `menu` WHERE `menu_induk`='$mub2[id]'";
-								$submenu0b2=$conn->query($sqlsubmenu0b2);
-								$jumsubb2=$submenu0b2->num_rows;
-								if ($jumsubb2==0){
-									//while ($smub2=$submenu0b2->fetch_assoc()){
-										echo "<li><a href='$mub2[link]'>$mub2[nama_menu]</a></li>";
-
-									//}
-								}
-								echo "</li>";
-								$nomub2++;
-							}
-							?>
-								    </ul>
-							    </div>
-							    <!-- footer social links right cell end -->
-							    
-				    		</div>
-					    </div>
-				    </div>
-				    <!-- footer bottom bar end -->
-				</footer>
-		    	<!-- Footer end -->
+<?php
+// footer baru menyesuaikan beranda (self-contained)
+$ftr_lok = array();
+$ftr_idw = $conn->real_escape_string((string)$dtlsp['id_wilayah']);
+for ($i = 0; $i < 3 && $ftr_idw !== ''; $i++) {
+    $w = $conn->query("SELECT * FROM `data_wilayah` WHERE `id_wil`='$ftr_idw'")->fetch_assoc();
+    if (!$w) break;
+    $ftr_lok[] = trim($w['nm_wil']);
+    $ftr_idw = $conn->real_escape_string((string)$w['id_induk_wilayah']);
+}
+if (!function_exists('ftr_e')) { function ftr_e($s){ return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); } }
+?>
+<footer class="ftr-site">
+  <div class="container">
+    <div class="ftr-grid">
+      <div>
+        <h4><?php echo ftr_e($dtlsp['nama']); ?></h4>
+        <p><?php
+          echo ftr_e($dtlsp['alamat']);
+          if ($ftr_lok) echo '<br>' . ftr_e(implode(', ', $ftr_lok));
+          if (!empty($dtlsp['kodepos'])) echo '<br>Kode Pos: ' . ftr_e($dtlsp['kodepos']);
+        ?></p>
+      </div>
+      <div class="ftr-lic">
+        <h4>Lisensi BNSP</h4>
+        <p>No. Lisensi: <b><?php echo ftr_e($dtlsp['no_lisensi']); ?></b><br>
+        <?php if (!empty($dtlsp['nomor_sk'])) echo 'No. SK: <b>' . ftr_e($dtlsp['nomor_sk']) . '</b><br>'; ?>
+        Berlaku s.d. <b><?php echo ftr_e(tgl_indo($dtlsp['masa_berlaku'])); ?></b></p>
+      </div>
+      <div>
+        <h4>Kontak &amp; Portal</h4>
+        <ul>
+          <?php if (!empty($dtlsp['email'])) echo '<li>Email: <a href="mailto:' . ftr_e($dtlsp['email']) . '">' . ftr_e($dtlsp['email']) . '</a></li>'; ?>
+          <?php if (!empty($dtlsp['telepon']) && $dtlsp['telepon'] != '-') echo '<li>Telepon: ' . ftr_e($dtlsp['telepon']) . '</li>'; ?>
+          <?php if (!empty($dtlsp['wa']) && $dtlsp['wa'] != '-') echo '<li>WhatsApp: <a href="https://wa.me/' . ftr_e(preg_replace('/\D/', '', $dtlsp['wa'])) . '">' . ftr_e($dtlsp['wa']) . '</a></li>'; ?>
+          <li style="margin-top:10px"><a href="index.php">Beranda</a> &middot; <a href="skema.php">Skema</a> &middot; <a href="jadwal.php">Jadwal</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="ftr-copy">
+      <span>&copy; <?php echo date('Y'); ?> <?php echo ftr_e($dtlsp['nama']); ?>. Seluruh hak cipta dilindungi.</span>
+      <span><a href="faq.php">FAQ</a> &middot; <a href="pengaduan.php">Pengaduan</a> &middot; <a href="telusursertifikat.php">Telusur Sertifikat</a></span>
+    </div>
+  </div>
+</footer>
+<!-- Footer end -->
 		    </div>
 		</div>
 		
