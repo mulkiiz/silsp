@@ -54,10 +54,12 @@
 
 		<style>
 		/* Perapian form pendaftaran asesi */
-		.contact-form .form-input{margin-bottom:16px}
-		.contact-form .form-input label{display:block;margin-bottom:6px;font-weight:600}
+		.contact-form .form-input{margin-bottom:0;padding:0}
+		.contact-form .form-input label{display:block;margin:0 0 4px;font-weight:600;line-height:1.3}
 		.contact-form .form-control.shape,
-		.contact-form select.shape{margin-bottom:12px;height:auto;padding:10px 12px}
+		.contact-form select.shape,
+		.contact-form textarea.shape{margin-bottom:8px;height:auto;padding:9px 12px}
+		.contact-form textarea.shape{min-height:78px;resize:vertical}
 		.contact-form select.shape{width:100%}
 		.contact-form .select2-container{width:100% !important;margin-bottom:12px}
 		.contact-form .captcha-group{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;margin:4px 0 8px}
@@ -203,7 +205,7 @@ $nh_logo = file_exists(__DIR__ . '/images/logolsp.png'); ?>
 				    						<label>Nomor KTP/NIK<span class='red'>*</span></label><input type='text' name='no_ktp' placeholder='Nomor KTP/NIK' class='form-control shape' maxlength='16' required>
 							</div>
 							<div class='form-input'>
-				    						<label>Alamat<span class='red'>*</span></label><input type='text' name='alamat' placeholder='Alamat' class='form-control shape' required>
+				    						<label>Alamat<span class='red'>*</span></label><textarea name='alamat' placeholder='Alamat lengkap (jalan, nomor, RT/RW, dusun/kelurahan)' class='form-control shape' rows='3' required></textarea>
 							
 							<select name='propinsi' class='form-control shape'  id='propinsi'>
 								<option>Pilih Provinsi</option>";
