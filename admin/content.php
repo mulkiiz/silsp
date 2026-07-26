@@ -10702,7 +10702,7 @@ if( isset( $_REQUEST['hapusbiaya'] ))
 						$sqlgetskkni2=$conn->query("SELECT * FROM `biaya_jenis` WHERE `id`='$pm[jenis_biaya]'");
 						$ns2=$sqlgetskkni2->fetch_assoc();
 						$nominaltampil="Rp. ".number_format($pm['nominal'],0,",",".");
-					    echo "<tr class=gradeX><td>$no</td><td><b>$bs1[nama]</b><h3 class='text-blue'>$ns[judul] ($ns[kode_skema])</h3></td><td>$ns2[jenis_biaya]</td><td>$pm[metode_uji]</td><td>$nominaltampil</td><td><a href='media.php?module=ubahbiayauji&idby=$pm[id]' class='btn btn-primary btn-xs'>Ubah</a><form name='frm' method='POST' role='form' enctype='multipart/form-data'>
+					    echo "<tr class=gradeX><td>$no</td><td><div style='font-weight:600;color:#3c8dbc;font-size:14px'>$ns[judul] ($ns[kode_skema])</div><small class='text-muted'>$bs1[nama]</small></td><td>$ns2[jenis_biaya]</td><td>$pm[metode_uji]</td><td>$nominaltampil</td><td><a href='media.php?module=ubahbiayauji&idby=$pm[id]' class='btn btn-primary btn-xs'>Ubah</a><form name='frm' method='POST' role='form' enctype='multipart/form-data'>
 							<input type='hidden' name='iddelbiaya' value='$pm[id]'><input type='submit' name='hapusbiaya' onclick='return confirmation()' class='btn btn-danger btn-xs' title='Hapus' value='Hapus'></form></td></tr>";
 						$no++;
 					}
