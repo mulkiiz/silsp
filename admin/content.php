@@ -31717,6 +31717,59 @@ elseif ($_GET['module']=='jadwalasesmen'){
 	}
 }
 
+// Bagian Dashboard Setup Asesmen (1 layar per jadwal) =============================================================================
+elseif ($_GET['module']=='setupjadwal'){
+	if ($_SESSION['leveluser']=='admin'){
+		echo "<section class='content-header'><h1>Setup Asesmen <small>1 layar per jadwal</small></h1></section>
+		<section class='content'><div class='row'><div class='col-xs-12'>";
+		echo "<div class='box'><div class='box-body'>
+			<p style='color:#5b6472'>Ceklis kesiapan tiap jadwal. <b style='color:#1f7a37'>Hijau</b> = siap, <b style='color:#a83232'>Merah</b> = belum. Klik tombol untuk langsung ke tugasnya (tanpa muter-muter menu).</p>
+		</div></div>";
+		$jd = $conn->query("SELECT * FROM `jadwal_asesmen` ORDER BY `tgl_asesmen` DESC, `id` DESC");
+		if ($jd->num_rows==0){ echo "<div class='box'><div class='box-body'><b>Belum ada jadwal asesmen.</b></div></div>"; }
+		while ($j=$jd->fetch_assoc()){
+			$idj=(int)$j['id'];
+			$sk=$conn->query("SELECT `judul`,`kode_skema` FROM `skema_kkni` WHERE `id`='".$conn->real_escape_string($j['id_skemakkni'])."'")->fetch_assoc();
+			$idsk=(int)$j['id_skemakkni'];
+			$c=function($sql)use($conn){ $r=$conn->query($sql); return $r? (int)$r->fetch_row()[0] : 0; };
+			$n_peserta = $c("SELECT COUNT(*) FROM `asesi_asesmen` WHERE `id_jadwal`='$idj'");
+			$n_asesor  = $c("SELECT COUNT(*) FROM `jadwal_asesor` WHERE `id_jadwal`='$idj'");
+			$n_mapa    = $c("SELECT COUNT(*) FROM `skema_mapa1a23` WHERE `id_skemakkni`='$idsk'");
+			$n_vertuk  = $c("SELECT COUNT(*) FROM `skema_ceklisvertuk` WHERE `id_jadwal`='$idj'");
+			$n_kep     = $c("SELECT COUNT(DISTINCT `id_asesi`) FROM `komite_keputusan` WHERE `id_jadwal`='$idj'");
+			$n_sert    = $c("SELECT COUNT(*) FROM `sertifikat` WHERE `id_jadwal`='$idj'");
+			$mkva = (!empty($j['asesor_mkva1'])?1:0)+(!empty($j['asesor_mkva2'])?1:0);
+			$tgl = (!empty($j['tgl_asesmen']) && $j['tgl_asesmen']!='0000-00-00') ? tgl_indo($j['tgl_asesmen']) : '(tgl belum diisi)';
+			$namakeg = !empty($j['nama_kegiatan'])?$j['nama_kegiatan']:($j['periode'].' '.$j['tahun'].' Gel.'.$j['gelombang']);
+			// chip helper
+			$chip=function($ok,$label,$val){
+				$bg=$ok?'#e5f2e8':'#fdecec'; $cl=$ok?'#1f7a37':'#a83232'; $ic=$ok?'&#10003;':'&#10007;';
+				return "<span style='display:inline-block;margin:3px 5px 3px 0;padding:4px 10px;border-radius:999px;background:$bg;color:$cl;font-size:12.5px;font-weight:600'>$ic $label: $val</span>";
+			};
+			echo "<div class='box box-solid'>
+				<div class='box-header with-border'><h3 class='box-title'><b>".htmlspecialchars($sk['judul']??'-')."</b> &mdash; ".htmlspecialchars($namakeg)."</h3>
+				<span class='pull-right' style='color:#5b6472'>$tgl &middot; ".htmlspecialchars($j['pelaksanaan'])."</span></div>
+				<div class='box-body'>";
+			echo $chip($n_peserta>0,'Peserta',$n_peserta);
+			echo $chip($n_asesor>0,'Asesor penguji',$n_asesor);
+			echo $chip($n_mapa>0,'MAPA',$n_mapa>0?'tersusun':'belum');
+			echo $chip($n_vertuk>0,'Verifikasi TUK',$n_vertuk>0?'ada':'belum');
+			echo $chip($mkva>0,'Validator MKVA',$mkva);
+			echo $chip($n_kep>0,'Keputusan komite',$n_kep.'/'.$n_peserta);
+			echo $chip($n_sert>0,'Sertifikat',$n_sert);
+			echo "<div style='margin-top:10px'>
+				<a href='media.php?module=jadwalasesor&idj=$idj' class='btn btn-primary btn-sm'>Tugaskan Asesor</a>
+				<a href='media.php?module=jadwalasesmendetail&idj=$idj' class='btn btn-default btn-sm'>Detail & MAPA/Peserta</a>
+				<a href='masuk-tuk.php' class='btn btn-warning btn-sm'>Verifikasi TUK (masuk TUK)</a>
+				<a href='masuk-komite.php' class='btn btn-success btn-sm'>Keputusan (masuk Komite)</a>
+			</div></div></div>";
+		}
+		echo "</div></div></section>";
+	} else {
+		echo "<div align='center'><b>Maaf Anda tidak memiliki hak akses</b></div>";
+	}
+}
+
 // Bagian Jadwal TUK ================================================================================================================
 elseif ($_GET['module']=='jadwalasesmendetail'){
 	if($pupr>0){

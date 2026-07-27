@@ -19,6 +19,8 @@ echo "<li class='treeview'>
 	</li>";
 // Lintas peran (LSP P1 in-house): admin ganti topi ke TUK / Komite tanpa login ulang
 if ($_SESSION['leveluser']=='admin') {
+	echo "<li class='header'>SETUP ASESMEN</li>";
+	echo "<li><a href='?module=setupjadwal'><i class='fa fa-tasks'></i> <span>Dashboard Setup Asesmen</span></a></li>";
 	echo "<li class='header'>LINTAS PERAN</li>";
 	echo "<li><a href='masuk-tuk.php'><i class='fa fa-building'></i> <span>Masuk sebagai TUK</span></a></li>";
 	echo "<li><a href='masuk-komite.php'><i class='fa fa-gavel'></i> <span>Masuk sebagai Komite</span></a></li>";
