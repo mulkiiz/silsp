@@ -31746,17 +31746,31 @@ elseif ($_GET['module']=='setupjadwal'){
 				$bg=$ok?'#e5f2e8':'#fdecec'; $cl=$ok?'#1f7a37':'#a83232'; $ic=$ok?'&#10003;':'&#10007;';
 				return "<span style='display:inline-block;margin:3px 5px 3px 0;padding:4px 10px;border-radius:999px;background:$bg;color:$cl;font-size:12.5px;font-weight:600'>$ic $label: $val</span>";
 			};
+			// daftar cek: [ok, label, nilai, keterangan bila BELUM (penyebab + cara)]
+			$checks=array(
+				array($n_peserta>0,'Peserta',$n_peserta, "Belum ada asesi terdaftar di jadwal ini. Asesi mendaftar & dijadwalkan dulu (portal Asesi / import Pengusul)."),
+				array($n_asesor>0,'Asesor penguji',$n_asesor, "Belum ada asesor ditugaskan. Klik <b>Tugaskan Asesor</b>. (asesor harus tertaut ke skema via menu Penugasan Asesor pada Skema)."),
+				array($n_mapa>0,'MAPA',($n_mapa>0?'tersusun':'belum'), "MAPA-01 (rencana asesmen) skema ini belum disusun. Buka <b>Detail &amp; MAPA</b> atau menu Skema &rarr; MAPA-01/02, isi bagian 1-3 lalu simpan."),
+				array($n_vertuk>0,'Verifikasi TUK',($n_vertuk>0?'ada':'belum'), "Ceklis kesiapan TUK belum diisi. Klik <b>Verifikasi TUK (masuk TUK)</b> lalu isi ceklis perlengkapan per skema."),
+				array($mkva>0,'Validator MKVA',$mkva, "Validator MKVA (FR-VA) belum ditetapkan. Buka <b>Detail</b> jadwal &rarr; tetapkan Validator MKVA."),
+				array($n_kep>0,'Keputusan komite',($n_kep.'/'.$n_peserta), "Komite belum memutuskan (K/BK) sebagian/seluruh peserta. Klik <b>Keputusan (masuk Komite)</b>. Syarat: MUK peserta lengkap & tervalidasi."),
+				array($n_sert>0,'Sertifikat',$n_sert, "Sertifikat belum terbit. Bisa terbit setelah keputusan komite = Kompeten (menu Sertifikat)."),
+			);
 			echo "<div class='box box-solid'>
 				<div class='box-header with-border'><h3 class='box-title'><b>".htmlspecialchars($sk['judul']??'-')."</b> &mdash; ".htmlspecialchars($namakeg)."</h3>
 				<span class='pull-right' style='color:#5b6472'>$tgl &middot; ".htmlspecialchars($j['pelaksanaan'])."</span></div>
 				<div class='box-body'>";
-			echo $chip($n_peserta>0,'Peserta',$n_peserta);
-			echo $chip($n_asesor>0,'Asesor penguji',$n_asesor);
-			echo $chip($n_mapa>0,'MAPA',$n_mapa>0?'tersusun':'belum');
-			echo $chip($n_vertuk>0,'Verifikasi TUK',$n_vertuk>0?'ada':'belum');
-			echo $chip($mkva>0,'Validator MKVA',$mkva);
-			echo $chip($n_kep>0,'Keputusan komite',$n_kep.'/'.$n_peserta);
-			echo $chip($n_sert>0,'Sertifikat',$n_sert);
+			foreach($checks as $ck){ echo $chip($ck[0],$ck[1],$ck[2]); }
+			// keterangan hanya untuk yang BELUM (silang merah)
+			$pending=array_filter($checks,function($ck){ return !$ck[0]; });
+			if($pending){
+				echo "<div style='margin-top:10px;padding:10px 12px;background:#fdecec;border:1px solid #f3c9c9;border-radius:8px;font-size:12.5px;color:#7a2b2b'>
+					<b>Yang belum &amp; penyebabnya:</b><ul style='margin:6px 0 0 18px;padding:0'>";
+				foreach($pending as $ck){ echo "<li style='margin-bottom:3px'><b>".$ck[1]."</b> &mdash; ".$ck[3]."</li>"; }
+				echo "</ul></div>";
+			} else {
+				echo "<div style='margin-top:10px;color:#1f7a37;font-weight:600'>&#10003; Semua tahap siap.</div>";
+			}
 			echo "<div style='margin-top:10px'>
 				<a href='media.php?module=jadwalasesor&idj=$idj' class='btn btn-primary btn-sm'>Tugaskan Asesor</a>
 				<a href='media.php?module=jadwalasesmendetail&idj=$idj' class='btn btn-default btn-sm'>Detail & MAPA/Peserta</a>
