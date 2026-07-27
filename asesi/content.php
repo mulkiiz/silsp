@@ -7520,6 +7520,7 @@ elseif ($_GET['module']=='form-apl-02-el'){
 										}
 										//===========================================================================================================
 										//echo "<br><label>Bukti unjuk kerja elemen:</label><br>";
+											echo "<div class='apl02-simpel-asesi' style='display:none'>"; // sembunyikan unggah/portfolio, sisakan catatan (UI asesi simpel)
 										$getfilebukti="SELECT `id`,`file_portfolio`,`file` FROM `asesi_apl02doc` WHERE `id_asesi`='$_SESSION[namauser]' AND `id_elemenkompetensi`='$el[id]' AND `id_skemakkni`='$sk[id]'";
 										$filebukti=$conn->query($getfilebukti);
 										$nodokumen=1;
@@ -7769,6 +7770,7 @@ elseif ($_GET['module']=='form-apl-02-el'){
 										//echo "</div>";
 										//echo "</div>"; // end box bukti unjuk kerja lg-4
 										//echo "<div class='col-md-12 col-lg-12'>"; // start box catatan bukti kompetensi lg-4
+											echo "</div>"; // tutup wrapper simpel APL02 asesi
 										echo "<br/><label>
 										Catatan Bukti-bukti Kompetensi :
 										</label><br>";
