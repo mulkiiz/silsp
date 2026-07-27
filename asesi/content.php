@@ -6832,7 +6832,7 @@ elseif ($_GET['module']=='form-apl-02-el'){
 							</table>
 							<table class='table table-bordered table-striped'>
 							<tr>
-								<th>Dapatkah Saya.....?</th><th width='5%'>K</th><th width='5%'>BK</th><th>Bukti yang relevan</th>
+								<th width='55%'>Dapatkah Saya.....?</th><th width='5%'>K</th><th width='5%'>BK</th><th width='35%'>Bukti yang relevan</th>
 							</tr>
 								<!-- start box elemen kompetensi-->";
 								$no2=1;
