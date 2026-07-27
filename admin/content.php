@@ -31774,7 +31774,7 @@ elseif ($_GET['module']=='setupjadwal'){
 			echo "<div style='margin-top:10px'>
 				<a href='media.php?module=jadwalasesor&idj=$idj' class='btn btn-primary btn-sm'>Tugaskan Asesor</a>
 				<a href='media.php?module=jadwalasesmendetail&idj=$idj' class='btn btn-default btn-sm'>Detail & MAPA/Peserta</a>
-				<a href='masuk-tuk.php' class='btn btn-warning btn-sm'>Verifikasi TUK (masuk TUK)</a>
+				<a href='masuk-tuk.php?idj=$idj' class='btn btn-warning btn-sm'>Verifikasi TUK (masuk TUK)</a>
 				<a href='masuk-komite.php' class='btn btn-success btn-sm'>Keputusan (masuk Komite)</a>
 			</div></div></div>";
 		}
