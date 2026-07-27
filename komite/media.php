@@ -317,7 +317,14 @@ echo "</ul>
 
     <!-- Main content -->";
 
-include "content.php"; 
+// banner "ganti topi" bila admin masuk lewat bridge
+if (!empty($_SESSION['_hat_from']) && $_SESSION['_hat_from']==='admin') {
+	echo "<div style='background:#16283f;color:#fff;padding:9px 16px;font-family:sans-serif;font-size:13.5px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px'>
+		<span>&#128100; Mode <b>Admin LSP</b> sedang bertindak sebagai <b>Komite</b> (ganti topi). Keputusan tetap tunduk aturan imparsialitas BNSP.</span>
+		<a href='../admin/kembali-admin.php' style='background:#b9922e;color:#fff;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:600'>&#8592; Kembali ke Admin LSP</a>
+	</div>";
+}
+include "content.php";
 	echo "<!-- /.content -->
   </div>
   <!-- /.content-wrapper -->

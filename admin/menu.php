@@ -17,6 +17,12 @@ echo "<li class='treeview'>
 			<i class='fa fa-home'></i> <span>Home</span>
 		</a>
 	</li>";
+// Lintas peran (LSP P1 in-house): admin ganti topi ke TUK / Komite tanpa login ulang
+if ($_SESSION['leveluser']=='admin') {
+	echo "<li class='header'>LINTAS PERAN</li>";
+	echo "<li><a href='masuk-tuk.php'><i class='fa fa-building'></i> <span>Masuk sebagai TUK</span></a></li>";
+	echo "<li><a href='masuk-komite.php'><i class='fa fa-gavel'></i> <span>Masuk sebagai Komite</span></a></li>";
+}
 $sqlcekidentitas="SELECT * FROM `identitas`";
 $cekidentitas=$conn->query($sqlcekidentitas);
 $jumiden=$cekidentitas->num_rows;

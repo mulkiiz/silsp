@@ -10,6 +10,29 @@ $POSTid_asesmen=addslashes($_POST['id_asesmen']);
 $POSTid_jadwal=addslashes($_POST['id_jadwal']);
 $POSTid_komite=addslashes($_POST['id_komite']);
 $POSTjumlahterisi=addslashes($_POST['jumlahterisi']);
+
+// ===== GUARD IMPARSIALITAS (BNSP/ISO 17024) =====
+// Pemutus (anggota komite) tidak boleh menjadi asesor yang mengases kandidat ini.
+$gkom = $conn->query("SELECT `no_ktp`,`nama` FROM `komite` WHERE `id`='$POSTid_komite'");
+if ($gkom && ($komrow = $gkom->fetch_assoc())) {
+	$komktp  = trim((string)$komrow['no_ktp']);
+	$komnama = trim((string)$komrow['nama']);
+	$gas = $conn->query("SELECT a.`no_ktp`,a.`nama` FROM `jadwal_asesor` ja JOIN `asesor` a ON a.`id`=ja.`id_asesor` WHERE ja.`id_jadwal`='$POSTid_jadwal'");
+	if ($gas) {
+		while ($asr = $gas->fetch_assoc()) {
+			$asktp  = trim((string)$asr['no_ktp']);
+			$asnama = trim((string)$asr['nama']);
+			$sama = ($komktp !== '' && $asktp !== '' && $komktp === $asktp)
+			        || ($komnama !== '' && strcasecmp($komnama, $asnama) === 0);
+			if ($sama) {
+				echo "<script>alert('KEPUTUSAN DITOLAK (imparsialitas BNSP): Anda tercatat sebagai Asesor yang mengases kandidat ini. Keputusan sertifikasi harus diambil oleh anggota komite lain yang tidak terlibat asesmen kandidat.'); window.location='media.php?module=pesertaasesmen&idj=$POSTid_jadwal';</script>";
+				exit;
+			}
+		}
+	}
+}
+// ===== akhir guard imparsialitas =====
+
 if($cprmsjj > 0){
 	$jumisimuk=0;
 	$sqlcekapl02="SELECT `id` FROM `asesi_apl02` WHERE `id_asesi`='$POSTid_asesi' AND `id_jadwal`='$POSTid_jadwal' OR `id_asesi`='$POSTid_asesi' AND `id_asesmen`='$POSTid_asesmen'";
