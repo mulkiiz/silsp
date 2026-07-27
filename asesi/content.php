@@ -6621,7 +6621,13 @@ elseif ($_GET['module']=='form-apl-02-el'){
 				$filespesimen=$_POST['spesimenx'];
 				$url =  "{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
 				$iddokumen=md5($url);
-				$escaped_url = htmlspecialchars( $url, ENT_QUOTES, 'UTF-8' );
+				// url_ditandatangani harus cocok dgn pencarian di asesor/form-apl-02-el.php
+				// (berbasis url_domain, bukan HTTP_HOST/REQUEST_URI yang beda di lokal/subdir)
+				if(isset($_GET['idj'])){
+					$escaped_url=$iden['url_domain']."/asesi/media.php?module=form-apl-02-el&amp;ida=".$rowAgen['no_pendaftaran']."&amp;idj=".$_GET['idj'];
+				}else{
+					$escaped_url=$iden['url_domain']."/asesi/media.php?module=form-apl-02-el&amp;idss=".$_GET['idss']."&amp;ida=".$rowAgen['no_pendaftaran'];
+				}
 				$alamatip=$_SERVER['REMOTE_ADDR'];
 				$sqlinputdigisign="INSERT INTO `logdigisign`(`id_dokumen`, `url_ditandatangani`, `nama_dokumen`, `penandatangan`, `file`, `ip`) VALUES ('$iddokumen','$escaped_url','FR.APL.02. ASESMEN MANDIRI','$rowAgen[nama]','$filespesimen','$alamatip')";
 				$conn->query($sqlinputdigisign);	
@@ -6639,7 +6645,13 @@ elseif ($_GET['module']=='form-apl-02-el'){
 			file_put_contents($file, $image_base64);
 			$url =  "{$_SERVER['HTTP_HOST']}{$_SERVER['REQUEST_URI']}";
 			$iddokumen=md5($url);
-			$escaped_url = htmlspecialchars( $url, ENT_QUOTES, 'UTF-8' );
+			// url_ditandatangani harus cocok dgn pencarian di asesor/form-apl-02-el.php
+			// (berbasis url_domain, bukan HTTP_HOST/REQUEST_URI yang beda di lokal/subdir)
+			if(isset($_GET['idj'])){
+				$escaped_url=$iden['url_domain']."/asesi/media.php?module=form-apl-02-el&amp;ida=".$rowAgen['no_pendaftaran']."&amp;idj=".$_GET['idj'];
+			}else{
+				$escaped_url=$iden['url_domain']."/asesi/media.php?module=form-apl-02-el&amp;idss=".$_GET['idss']."&amp;ida=".$rowAgen['no_pendaftaran'];
+			}
 			$alamatip=$_SERVER['REMOTE_ADDR'];
 			$sqlinputdigisign="INSERT INTO `logdigisign`(`id_dokumen`, `url_ditandatangani`, `nama_dokumen`, `penandatangan`, `file`, `ip`) VALUES ('$iddokumen','$escaped_url','FR.APL.02. ASESMEN MANDIRI','$rowAgen[nama]','$image_base64[path]','$alamatip')";
     		$conn->query($sqlinputdigisign);
